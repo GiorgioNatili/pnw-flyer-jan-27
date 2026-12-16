@@ -20,13 +20,28 @@ All the text lives in **`event.json`**: speakers, talk titles, agenda, venue, pa
 The fields you are most likely to change:
 
 - **Talk titles.** Put the title in a speaker's `"talk"` field. While it is empty, the email shows *Talk title to be confirmed*.
-- **Registration.** Paste the link into `registration.url`. While it is empty, the blue block reads **SAVE THE DATE** and its button adds the event to Google Calendar. Once the link is set, the block switches to **REGISTER NOW** with a button to the link, and calendar links sit underneath. UTM tags from `site.utm` are added to the registration link and to issnaf.org, so traffic from the email shows up in analytics.
+- **Registration.** Paste the link into `registration.url`. While it is empty, the blue block reads **SAVE THE DATE**. Once the link is set, emails pasted afterwards read **REGISTER NOW**. In both cases the button goes to the fixed address `/register/` (see below), so emails already sent start working as soon as you add the link. UTM tags from `site.utm` are added to the registration link and to issnaf.org, so traffic from the email shows up in analytics.
 - **Sponsors.** Each sponsor has a `logo`, a size and an optional `url`. A sponsor with a `url` gets a clickable logo.
 - **Subject line and preheader.** Edit `email.subject` and `email.preheader`. The preheader is the grey preview text that follows the subject line in the inbox.
 
 Images go in `assets/`. A new logo needs its real pixel size halved in the `width` and `height` fields, because images are kept at 2× for sharp screens.
 
 **After each change, paste the HTML into your mailing tool again.** Images and links always come live from the site, but the text of a campaign is frozen when you paste it. A campaign that has already been sent does not change.
+
+## What changes after an email is sent, and what doesn't
+
+Each recipient's mailbox keeps a copy of the email's HTML, so **the text and layout of a sent email never change**: speakers, talk titles, sponsors, the number of rows. Only what the email *points to* stays current. The email is built around that:
+
+| Fixed address in the email | What it opens today | What it opens later |
+|---|---|---|
+| `/register/` (the main button) | A "registration opens soon" page with calendar buttons | Once `registration.url` is set: forwards straight to the sign-up form, with UTM tags |
+| `/calendar/` (Add to calendar: Google) | Google Calendar with the date, time and venue from `event.json` | The same, with any change to the date, time or venue |
+| `/event.ics` (Apple / Outlook) | The calendar file built from `event.json` | The same, always current |
+| `/#speakers` (link under the speakers) | The web version's line-up | The latest line-up |
+
+Under the speakers, the email says **"Line-up as of [date]"** with a link to the latest line-up. The date is the day of the latest build, or `lineup_note.as_of` if you set one. On the web version the same line reads "Last updated [date]".
+
+For news that should reach people again, such as registration opening or the final talk titles, send the **update email** (see below) instead of relying on people reopening the first one.
 
 ## Using it in a mailing tool
 

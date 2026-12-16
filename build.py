@@ -11,6 +11,8 @@ Outputs in site/:
     email-mailchimp.html  same, with Mailchimp's footer merge tags (unsubscribe, address)
     email-fragment.html   one 600 px block to paste into an existing newsletter's HTML/code block
     event.ics             calendar file (Apple Calendar, Outlook)
+    register/             fixed address for the register button: holding page now, redirect once registration.url is set
+    calendar/             fixed address that forwards to a Google Calendar entry built from event.json
     embed.html            helper page with copy buttons for each version
     assets/               images and the printable flyer
 
@@ -43,10 +45,33 @@ def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
+def seattle_today() -> str:
+    """Today's date in Seattle, written the US way ("December 16, 2026")."""
+    try:
+        from zoneinfo import ZoneInfo
+        now = dt.datetime.now(ZoneInfo("America/Los_Angeles"))
+    except Exception:  # no time-zone data on this machine
+        now = dt.datetime.now(dt.timezone.utc)
+    return f"{now:%B} {now.day}, {now.year}"
+
+
 class Builder:
     def __init__(self, data: dict, base_url: str):
         self.d = data
         self.base = base_url if base_url.endswith("/") else base_url + "/"
+        # "Line-up as of …": the date in event.json if set, otherwise the build date.
+        self.as_of = data.get("lineup_note", {}).get("as_of") or seattle_today()
+
+    # Fixed addresses that the sent email points to. What they open is rebuilt from event.json,
+    # so they stay correct after the email has gone out.
+    def register_link(self) -> str:
+        return self.url("register/")
+
+    def calendar_link(self) -> str:
+        return self.url("calendar/")
+
+    def lineup_link(self) -> str:
+        return self.url("") + "#speakers"
 
     # ---------- URLs ----------
     def url(self, path: str) -> str:
@@ -184,7 +209,7 @@ class Builder:
         return (f'<tr><td bgcolor="{BAND}" style="background:{BAND};border-top:3px solid {BLUE};border-bottom:1px solid {LINE};'
                 f'font-size:0;text-align:center;padding:4px 0;">{self.columns(cols, [200, 200, 200])}</td></tr>')
 
-    def speakers(self) -> str:
+    def speakers(self, variant: str) -> str:
         placeholder = self.d.get("talk_placeholder", "Talk title to be confirmed")
 
         def card(s: dict) -> str:
@@ -204,14 +229,29 @@ class Builder:
                 "</table>"
             )
 
-        rows = [f'<tr><td class="px" style="padding:34px 28px 0;">{self.label("Speakers")}</td></tr>']
+        anchor = ' id="speakers"' if variant == "web" else ""
+        rows = [f'<tr><td{anchor} class="px" style="padding:34px 28px 0;">{self.label("Speakers")}</td></tr>']
         sp = self.d["speakers"]
         for i in range(0, len(sp), 2):
             pair = sp[i:i + 2]
             top = "22px" if i == 0 else "0"
             rows.append(f'<tr><td class="pxc" style="padding:{top} 16px 0;font-size:0;text-align:left;">'
                         f'{self.columns([card(s) for s in pair], [284] * len(pair))}</td></tr>')
+        rows.append(self.lineup_note(variant))
         return "".join(rows)
+
+    def lineup_note(self, variant: str) -> str:
+        """A sent email is frozen, so it says when its line-up was current and links to the live page."""
+        n = self.d.get("lineup_note", {})
+        if variant == "web":
+            text = esc(n.get("web_text", "Last updated {date}.").format(date=self.as_of))
+        else:
+            text = (esc(n.get("email_text", "Line-up as of {date}.").format(date=self.as_of))
+                    + f' <a href="{esc(self.lineup_link())}" target="_blank" style="color:{BLUE};font-weight:700;text-decoration:none;">'
+                    + f'{esc(n.get("link_label", "See the latest line-up"))}&nbsp;&rarr;</a>')
+        return (f'<tr><td class="px" style="padding:0 28px 26px;"><table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr>'
+                f'<td style="border-top:1px solid {LINE};padding:12px 0 0;font-family:{F};font-size:13px;line-height:19px;color:#6b7390;text-align:left;">'
+                f'{text}</td></tr></table></td></tr>')
 
     def agenda_and_location(self) -> str:
         steps = self.d["agenda"]
@@ -257,19 +297,19 @@ class Builder:
                 f'{self.columns([agenda, location], [284, 284])}</td></tr>')
 
     def registration(self) -> str:
+        """Call-to-action block. Every link in it is a fixed address on this site (register/, calendar/,
+        event.ics), so an email sent before registration opens still leads to the right place afterwards."""
         r = self.d["registration"]
         is_open = bool(r.get("url"))
-        gcal = self.gcal_url()
+        cal = self.calendar_link()
         ics = self.url("event.ics")
         if is_open:
-            heading, kicker, text = r["open_heading"], r["open_kicker"], r["open_text"]
-            btn = self.button(self.track(r["url"]), r["open_button"])
-            links = (f'{esc(r["calendar_links_label"])} <a href="{esc(gcal)}" target="_blank" style="color:#ffffff;text-decoration:underline;">Google</a>'
-                     f' &middot; <a href="{esc(ics)}" target="_blank" style="color:#ffffff;text-decoration:underline;">{esc(r["ics_label"])}</a>')
+            heading, kicker, text, label = r["open_heading"], r["open_kicker"], r["open_text"], r["open_button"]
         else:
-            heading, kicker, text = r["pending_heading"], r["pending_kicker"], r["pending_text"]
-            btn = self.button(gcal, r["pending_button"])
-            links = f'or <a href="{esc(ics)}" target="_blank" style="color:#ffffff;text-decoration:underline;">{esc(r["ics_label"])}</a>'
+            heading, kicker, text, label = r["pending_heading"], r["pending_kicker"], r["pending_text"], r["pending_button"]
+        btn = self.button(self.register_link(), label)
+        links = (f'{esc(r["calendar_links_label"])} <a href="{esc(cal)}" target="_blank" style="color:#ffffff;text-decoration:underline;">Google</a>'
+                 f' &middot; <a href="{esc(ics)}" target="_blank" style="color:#ffffff;text-decoration:underline;">{esc(r["ics_label"])}</a>')
         return (
             '<tr><td class="px" style="padding:6px 28px 6px;">'
             '<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#1747c9" '
@@ -318,7 +358,7 @@ class Builder:
                 f'{" &nbsp;&middot;&nbsp; ".join(util)}</td></tr>')
 
     def container(self, variant: str) -> str:
-        rows = (self.hero() + self.facts() + self.speakers() + self.agenda_and_location()
+        rows = (self.hero() + self.facts() + self.speakers(variant) + self.agenda_and_location()
                 + self.registration() + self.sponsors() + self.footer(variant))
         return (
             '<!--[if mso]><table role="presentation" align="center" border="0" cellpadding="0" cellspacing="0" width="600"><tr><td><![endif]-->'
@@ -438,6 +478,45 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
         ]
         return "\r\n".join(fold(l) for l in lines) + "\r\n"
 
+    # ---------- fixed-address pages (register/, calendar/) ----------
+    @staticmethod
+    def redirect_page(target: str, title: str, label: str) -> str:
+        t = esc(target)
+        return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={t}">
+<link rel="canonical" href="{t}"><title>{esc(title)}</title>
+<script>location.replace({json.dumps(target).replace("</", "<\\/")});</script></head>
+<body style="font-family:{F};color:{INK};padding:40px 20px;text-align:center;">
+<p>Taking you there now. If nothing happens, <a href="{t}" style="color:{BLUE};font-weight:700;">{esc(label)}</a>.</p></body></html>
+"""
+
+    def register_page(self) -> str:
+        """register/: forwards to the sign-up form once registration.url is set; until then a holding page."""
+        r, e, v = self.d["registration"], self.d["event"], self.d["venue"]
+        if r.get("url"):
+            return self.redirect_page(self.track(r["url"]), "Register: " + e["calendar_title"], "continue to registration")
+        logo = self.img("assets/logo-issnaf-pnw.jpg", 150, 132, "ISSNAF Pacific Northwest Chapter")
+        facts = f'{esc(e["date_label"])} &middot; {esc(e["time_label"])} {esc(e["timezone_label"])}<br>{esc(v["name"])}, {esc(", ".join(v["address_lines"]))}'
+        cal_btn = self.button(self.calendar_link(), "Add to Google Calendar", bg=BLUE, color="#ffffff")
+        return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>{esc(r.get("holding_title", "Registration opens soon"))}: {esc(e["calendar_title"])}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&amp;display=swap" rel="stylesheet"></head>
+<body style="margin:0;background:{PAGE_BG};font-family:{F};color:{INK};">
+<main style="max-width:560px;margin:40px auto;background:#fff;border-radius:18px;padding:32px 28px;text-align:center;box-shadow:0 1px 3px rgba(11,27,77,.08);">
+<div style="display:inline-block;">{logo}</div>
+<p style="margin:18px 0 0;font-size:44px;line-height:44px;font-weight:900;letter-spacing:-1.5px;color:#0a1745;">{esc(e["title_line1"])} {self.gradient_letters(e["title_line2"])}</p>
+<h1 style="margin:22px 0 8px;font-size:24px;line-height:30px;font-weight:800;">{esc(r.get("holding_title", "Registration opens soon"))}</h1>
+<p style="margin:0 0 14px;font-size:16px;line-height:24px;color:#2b3350;">{esc(r.get("holding_text", ""))}</p>
+<p style="margin:0 0 22px;font-size:14px;line-height:21px;color:{SLATE};">{facts}</p>
+{cal_btn}
+<p style="margin:16px 0 0;font-size:14px;"><a href="{esc(self.url("event.ics"))}" style="color:{BLUE};font-weight:700;">{esc(r["ics_label"])}</a> &middot; <a href="{esc(self.url(""))}" style="color:{BLUE};font-weight:700;">Event details</a></p>
+</main></body></html>
+"""
+
+    def calendar_page(self) -> str:
+        """calendar/: always forwards to a Google Calendar entry built from the current event.json."""
+        return self.redirect_page(self.gcal_url(), "Add to calendar: " + self.d["event"]["calendar_title"], "open Google Calendar")
+
     def embed_page(self, sizes: dict) -> str:
         items = [
             ("email.html", "Full email, any tool", "Paste into a tool's “code your own” or “import HTML” option (Mailchimp, Brevo, Constant Contact, MailerLite, Sendinblue, Outlook). The tool adds its own unsubscribe footer."),
@@ -499,6 +578,11 @@ def main() -> int:
         problems += check_absolute(name, text, allow_merge_tags=(name == "email-mailchimp.html"))
         (out / name).write_text(text, encoding="utf-8")
     (out / "event.ics").write_text(b.ics(), encoding="utf-8", newline="")
+    pages = {"register/index.html": b.register_page(), "calendar/index.html": b.calendar_page()}
+    for name, text in pages.items():
+        problems += check_absolute(name, text, allow_merge_tags=False)
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / name).write_text(text, encoding="utf-8")
     sizes = {n: len(t.encode("utf-8")) for n, t in docs.items()}
     (out / "embed.html").write_text(b.embed_page(sizes), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
@@ -513,7 +597,8 @@ def main() -> int:
                     problems.append(f"{name}: missing file {rel}")
 
     print(f"base URL: {b.base}")
-    print(f"registration: {'OPEN → ' + data['registration']['url'] if data['registration'].get('url') else 'pending (Save the date + calendar)'}")
+    print(f"registration: {'OPEN, register/ forwards to ' + data['registration']['url'] if data['registration'].get('url') else 'pending, register/ shows the holding page'}")
+    print(f"line-up as of: {b.as_of}")
     for n, s in sizes.items():
         flag = "  ⚠ over Gmail's 102 KB clipping limit" if s > GMAIL_CLIP_BYTES else ""
         print(f"{n:22s} {s / 1024:6.1f} KB{flag}")

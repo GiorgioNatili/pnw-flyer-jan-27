@@ -84,10 +84,20 @@
     "open_button": "Register now",
     "pending_heading": "SAVE THE DATE",
     "pending_kicker": "Registration opening soon",
-    "pending_text": "Registration details coming soon. Add the evening to your calendar so you don't miss it.",
-    "pending_button": "Add to Google Calendar",
+    "pending_text": "Registration opens soon, and this button will take you straight to it once it does. Add the evening to your calendar in the meantime.",
+    "pending_button": "Go to registration",
+    "holding_title": "Registration opens soon",
+    "holding_text": "Registration isn't open yet. Come back to this page, or click the button in our email again: once registration opens, it takes you straight to the form.",
     "ics_label": "Apple / Outlook (.ics)",
     "calendar_links_label": "Add to calendar:"
+  },
+
+  "lineup_note": {
+    "_readme": "Leave as_of empty to use the date of the latest build (Seattle time).",
+    "as_of": "",
+    "email_text": "Line-up as of {date}. Speakers, talks and sponsors may change.",
+    "link_label": "See the latest line-up",
+    "web_text": "Last updated {date}."
   },
 
   "sponsors": [
