@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import pathlib
@@ -61,6 +62,11 @@ class Builder:
     def __init__(self, data: dict, base_url: str):
         self.d = data
         self.base = base_url if base_url.endswith("/") else base_url + "/"
+        # Image versions: the first 10 hex characters of each asset file's SHA-1 (see asset()).
+        self.versions = {
+            f"assets/{f.name}": hashlib.sha1(f.read_bytes()).hexdigest()[:10]
+            for f in sorted((ROOT / "assets").iterdir()) if f.is_file()
+        }
         # "Line-up as of …": the date in event.json if set, otherwise the build date.
         self.as_of = data.get("lineup_note", {}).get("as_of") or seattle_today()
 
@@ -81,6 +87,18 @@ class Builder:
         if re.match(r"^(https?:|mailto:|file:)", path):
             return path
         return urllib.parse.urljoin(self.base, path)
+
+    def asset(self, path: str) -> str:
+        """Absolute URL of an asset with ?v=<content hash>.
+
+        The hash changes only when the file's content changes. Each new send therefore asks for a new URL,
+        so no email app can show it an image cached from an earlier send. The path itself never changes and
+        GitHub Pages ignores the query string, so an email already sent keeps asking for the same file and
+        gets the replaced image wherever the app downloads it again (Gmail: after GitHub's 10-minute cache).
+        Apple Mail keeps the copy it downloaded when the email arrived; nothing reaches that copy.
+        """
+        v = self.versions.get(path)
+        return self.url(path) + (f"?v={v}" if v else "")
 
     def track(self, link: str) -> str:
         """Add UTM parameters to ISSNAF and registration links, so visits from the email show up in analytics."""
@@ -160,7 +178,7 @@ class Builder:
     def img(self, path: str, w: int, h: int, alt: str, fluid: bool = False, extra: str = "") -> str:
         cls = ' class="fluid"' if fluid else ""
         size = f"width:100%;max-width:{w}px;height:auto;" if fluid else f"width:{w}px;height:{h}px;"
-        return (f'<img src="{esc(self.url(path))}" width="{w}" height="{h}" alt="{esc(alt)}"{cls} '
+        return (f'<img src="{esc(self.asset(path))}" width="{w}" height="{h}" alt="{esc(alt)}"{cls} '
                 f'style="display:block;border:0;outline:none;text-decoration:none;{size}{extra}">')
 
     # ---------- sections ----------
@@ -351,7 +369,7 @@ class Builder:
         site = (f'<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr>'
                 f'<td class="center-m" style="padding:6px 12px 6px 0;font-family:{F};font-size:13px;line-height:18px;font-weight:700;text-align:right;">'
                 f'<a href="{esc(self.track(f["website_url"]))}" target="_blank" style="color:#ffffff;text-decoration:none;">{esc(f["website_label"])}</a></td></tr></table>')
-        util = [f'<a href="{esc(self.url(f["flyer_pdf"]))}" target="_blank" style="color:{SLATE};text-decoration:underline;">{esc(f["flyer_label"])}</a>']
+        util = [f'<a href="{esc(self.asset(f["flyer_pdf"]))}" target="_blank" style="color:{SLATE};text-decoration:underline;">{esc(f["flyer_label"])}</a>']
         if variant != "web":
             util.append(f'<a href="{esc(self.url(""))}" target="_blank" style="color:{SLATE};text-decoration:underline;">View online</a>')
         return (f'<tr><td bgcolor="#0b2a8f" style="background:#0b2a8f;padding:12px 16px;font-size:0;text-align:center;">'
@@ -458,7 +476,7 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
                 f'<meta name="description" content="{desc}">'
                 f'<meta property="og:type" content="website"><meta property="og:url" content="{esc(self.url(""))}">'
                 f'<meta property="og:title" content="{esc(em["subject"])}"><meta property="og:description" content="{desc}">'
-                f'<meta property="og:image" content="{esc(self.url("assets/Space-Oddity-flyer.jpg"))}">'
+                f'<meta property="og:image" content="{esc(self.asset("assets/Space-Oddity-flyer.jpg"))}">'
                 '<meta name="twitter:card" content="summary_large_image">'
             )
         pre_pad = "&nbsp;&zwnj;" * 90
@@ -602,7 +620,7 @@ h1{{font-size:26px;margin:0 0 6px}}section{{background:#fff;border-radius:14px;p
 h2{{font-size:18px;margin:0 0 6px}}p{{margin:6px 0;line-height:1.45}}.meta{{color:#6b7390;font-size:13px}}
 button{{font:inherit;font-weight:700;background:{BLUE};color:#fff;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}}a{{color:{BLUE};font-weight:700}}</style></head>
 <body><main><h1>Space Oddity: newsletter embed</h1><p>Every image and link in these files is an absolute URL under <a href="{esc(self.url(""))}">{esc(self.url(""))}</a>, so they work in any mailing tool. Edit <code>event.json</code> in the repository to change the content; this page updates in about a minute.</p>
-{cards}<p class="meta">Also: <a href="{esc(self.url("event.ics"))}">event.ics</a> · <a href="{esc(self.url("assets/Space-Oddity-flyer.pdf"))}">printable flyer (PDF)</a></p></main>
+{cards}<p class="meta">Also: <a href="{esc(self.url("event.ics"))}">event.ics</a> · <a href="{esc(self.asset("assets/Space-Oddity-flyer.pdf"))}">printable flyer (PDF)</a></p></main>
 <script>document.querySelectorAll('button[data-f]').forEach(b=>b.addEventListener('click',async()=>{{try{{const t=await (await fetch(b.dataset.f,{{cache:'no-store'}})).text();await navigator.clipboard.writeText(t);b.textContent='Copied';}}catch(e){{b.textContent='Copy failed: open Preview and view source';}}setTimeout(()=>b.textContent='Copy HTML',2500);}}));</script>
 </body></html>
 """
@@ -662,7 +680,7 @@ def main() -> int:
         for val in set(re.findall(r'(?:src|href)="([^"]*)"', text)):
             val = html.unescape(val)
             if val.startswith(b.base + "assets/"):
-                rel = val[len(b.base):]
+                rel = val[len(b.base):].split("?", 1)[0]
                 if not (out / rel).exists():
                     problems.append(f"{name}: missing file {rel}")
 

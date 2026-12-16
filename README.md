@@ -44,6 +44,15 @@ Each recipient's mailbox keeps a copy of the email's HTML, so **the text and lay
 
 Under the speakers, the email says **"Line-up as of [date]"** with a link to the latest line-up. The date is the day of the latest build, or `lineup_note.as_of` if you set one. On the web version the same line reads "Last updated [date]".
 
+**Images** load from this site each time an email app fetches them, so they can change after sending, within limits. Every image URL ends in `?v=` plus a short code taken from the file's content:
+
+- **The code changes only when the image changes,** so each new send asks for a new URL. No email app can show it an image cached from an earlier send.
+- **The path never changes, and GitHub Pages ignores the code.** An email already sent keeps asking for the same file. If you replace `assets/sponsor-gemateg.jpg` with a new logo, a reopened email shows it wherever the app downloads images again. Gmail does so after GitHub's 10-minute cache.
+- **Apple Mail is the exception.** With Mail Privacy Protection, it downloads images when the email arrives and keeps that copy. Nothing reaches an email already delivered there.
+- **Replace an image with one of the same pixel size.** Sent emails keep the width and height they were sent with, so a different shape would look stretched.
+
+A random ID added at send time does not force a reload either. It is written into the email once and stays the same on every reopen.
+
 For news that should reach people again, such as registration opening or the final talk titles, send the **update email** (see below) instead of relying on people reopening the first one.
 
 ## Sending an update
