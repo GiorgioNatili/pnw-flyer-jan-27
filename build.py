@@ -10,6 +10,8 @@ Outputs in site/:
     email.html            full email for any tool (Mailchimp, Brevo, Constant Contact, ...)
     email-mailchimp.html  same, with Mailchimp's footer merge tags (unsubscribe, address)
     email-fragment.html   one 600 px block to paste into an existing newsletter's HTML/code block
+    email-update.html     short follow-up email (update_email in event.json + current line-up)
+    email-update-mailchimp.html  same, with Mailchimp's footer merge tags
     event.ics             calendar file (Apple Calendar, Outlook)
     register/             fixed address for the register button: holding page now, redirect once registration.url is set
     calendar/             fixed address that forwards to a Google Calendar entry built from event.json
@@ -367,6 +369,68 @@ class Builder:
             "<!--[if mso]></td></tr></table><![endif]-->"
         )
 
+
+    # ---------- update email ----------
+    def update_container(self, variant: str) -> str:
+        """Short follow-up email: what's new (headline + intro from update_email), the current line-up,
+        the registration block, sponsors. Everything except the headline and intro comes from the rest of event.json."""
+        u, e, v = self.d["update_email"], self.d["event"], self.d["venue"]
+        placeholder = self.d.get("talk_placeholder", "Talk title to be confirmed")
+        logo = self.img("assets/logo-issnaf-pnw.jpg", 150, 132,
+                        "ISSNAF Pacific Northwest Chapter – Italian Scientists & Scholars in North America Foundation")
+        left = (f'<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr>'
+                f'<td class="px" style="padding:26px 12px 0 28px;text-align:left;">{logo}</td></tr></table>')
+        right = (
+            '<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">'
+            f'<tr><td class="px" style="padding:30px 28px 0 12px;font-family:{F};font-size:12px;line-height:16px;font-weight:800;letter-spacing:3px;color:{BLUE};text-transform:uppercase;text-align:left;">{esc(u["kicker"])}</td></tr>'
+            f'<tr><td class="px" style="padding:8px 28px 0 12px;font-family:{F};font-size:46px;line-height:46px;mso-line-height-rule:exactly;font-weight:900;letter-spacing:-1.5px;color:#0a1745;text-align:left;">'
+            f'{esc(e["title_line1"])}<br>{self.gradient_letters(e["title_line2"])}</td></tr>'
+            f'<tr><td class="px" style="padding:10px 28px 0 12px;font-family:{F};font-size:14px;line-height:20px;font-weight:700;color:{SLATE};text-align:left;">'
+            f'{esc(" ".join(e["subtitle_lines"]))}</td></tr></table>'
+        )
+        header = f'<tr><td style="font-size:0;text-align:left;">{self.columns([left, right], [200, 400], "middle")}</td></tr>'
+        news = (f'<tr><td class="px" style="padding:28px 28px 0;font-family:{F};font-size:26px;line-height:32px;font-weight:800;letter-spacing:-0.5px;color:{INK};text-align:left;">{esc(u["headline"])}</td></tr>'
+                f'<tr><td class="px" style="padding:10px 28px 0;font-family:{F};font-size:16px;line-height:24px;color:#2b3350;text-align:left;">{esc(u["intro"])}</td></tr>')
+
+        def fact_row(icon: str, text: str) -> str:
+            return (f'<tr><td width="24" valign="top" style="width:24px;padding:3px 0;">{self.img(icon, 24, 24, "")}</td>'
+                    f'<td valign="middle" style="padding:3px 0 3px 12px;font-family:{F};font-size:15px;line-height:22px;color:{INK};text-align:left;">{text}</td></tr>')
+        facts = (
+            '<tr><td class="px" style="padding:20px 28px 0;"><table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr>'
+            f'<td bgcolor="{BAND}" style="background:{BAND};border-left:4px solid {BLUE};padding:12px 16px;">'
+            '<table role="presentation" border="0" cellpadding="0" cellspacing="0">'
+            + fact_row("assets/icon-calendar.png", f'<b>{esc(e["date_label"])}</b>')
+            + fact_row("assets/icon-clock.png", f'<b>{esc(e["time_label"])}</b> <span style="color:{BLUE};font-weight:700;">{esc(e["timezone_label"])}</span>')
+            + fact_row("assets/icon-pin.png", f'<a href="{esc(v["map_url"])}" target="_blank" style="color:{INK};text-decoration:none;"><b>{esc(v["name"])}</b></a><br>'
+                       f'<span style="font-size:14px;color:{SLATE};">{esc(", ".join(v["address_lines"]))}</span>')
+            + "</table></td></tr></table></td></tr>"
+        )
+
+        def speaker_row(s: dict) -> str:
+            if s.get("description"):
+                extra = f'<span style="display:block;padding-top:4px;font-size:14px;line-height:20px;color:#1f2748;">{esc(s["description"])}</span>'
+            elif s.get("talk"):
+                extra = f'<span style="display:block;padding-top:4px;font-size:15px;line-height:21px;font-weight:700;color:{INK};">{esc(s["talk"])}</span>'
+            else:
+                extra = f'<span style="display:block;padding-top:4px;font-size:14px;line-height:20px;font-style:italic;color:#8791ad;">{esc(placeholder)}</span>'
+            return (f'<tr><td style="padding:0 0 16px;"><table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr>'
+                    f'<td style="border-left:4px solid {s["color"]};padding:2px 0 2px 14px;font-family:{F};text-align:left;">'
+                    f'<span style="display:block;font-size:17px;line-height:22px;font-weight:800;letter-spacing:-0.2px;color:{INK};">{esc(s["name"])}</span>'
+                    f'<span style="display:block;font-size:14px;line-height:20px;color:{SLATE};">{esc(s["role"])}</span>{extra}</td></tr></table></td></tr>')
+        lineup = (f'<tr><td class="px" style="padding:30px 28px 0;">{self.label(u.get("lineup_label", "Line-up"))}</td></tr>'
+                  '<tr><td class="px" style="padding:18px 28px 0;"><table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">'
+                  + "".join(speaker_row(s) for s in self.d["speakers"]) + "</table></td></tr>"
+                  + self.lineup_note(variant))
+        details = (f'<tr><td class="px" align="center" style="padding:14px 28px 0;font-family:{F};font-size:14px;line-height:20px;font-weight:700;text-align:center;">'
+                   f'<a href="{esc(self.url(""))}" target="_blank" style="color:{BLUE};text-decoration:none;">{esc(u["details_link_label"])}&nbsp;&rarr;</a></td></tr>')
+        rows = header + news + facts + lineup + self.registration() + details + self.sponsors() + self.footer(variant)
+        return (
+            '<!--[if mso]><table role="presentation" align="center" border="0" cellpadding="0" cellspacing="0" width="600"><tr><td><![endif]-->'
+            '<table role="presentation" class="container" align="center" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#ffffff" '
+            f'style="width:100%;max-width:600px;margin:0 auto;background:#ffffff;">{rows}</table>'
+            "<!--[if mso]></td></tr></table><![endif]-->"
+        )
+
     # ---------- documents ----------
     HEAD_CSS = """
 body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
@@ -383,8 +447,10 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
   .pxc{padding-left:8px!important;padding-right:8px!important}
 }"""
 
-    def document(self, variant: str) -> str:
-        em, e = self.d["email"], self.d["event"]
+    def document(self, variant: str, kind: str = "main") -> str:
+        """kind "main" is the event email (and its web version); kind "update" is the short follow-up email."""
+        em, e = (self.d["update_email"] if kind == "update" else self.d["email"]), self.d["event"]
+        body = self.update_container(variant) if kind == "update" else self.container(variant)
         meta_extra = ""
         if variant == "web":
             desc = esc(f'{e["date_label"]} · {e["time_label"]} {e["timezone_label"]} · {self.d["venue"]["name"]}. {e["lead"]}')
@@ -438,7 +504,7 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
             f"<style>{self.HEAD_CSS}\n</style>\n</head>\n"
             f'<body id="body" style="margin:0;padding:0;width:100%;background:{PAGE_BG};">\n{preheader}\n'
             f'<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="{PAGE_BG}" style="background:{PAGE_BG};">'
-            f'<tr><td align="center" style="padding:{"0" if variant != "web" else "24px"} 0 0;">\n{top_bar}\n{self.container(variant)}\n{esp_footer}\n'
+            f'<tr><td align="center" style="padding:{"0" if variant != "web" else "24px"} 0 0;">\n{top_bar}\n{body}\n{esp_footer}\n'
             "</td></tr></table>\n</body>\n</html>\n"
         )
 
@@ -522,6 +588,8 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
             ("email.html", "Full email, any tool", "Paste into a tool's “code your own” or “import HTML” option (Mailchimp, Brevo, Constant Contact, MailerLite, Sendinblue, Outlook). The tool adds its own unsubscribe footer."),
             ("email-mailchimp.html", "Full email, Mailchimp", "Same email with Mailchimp's unsubscribe, preferences and postal-address merge tags already in the footer."),
             ("email-fragment.html", "Block for an existing newsletter", "Only the 600 px event block. Paste it into an HTML/code block inside another newsletter."),
+            ("email-update.html", "Update email, any tool", "Short follow-up for news (registration open, talk titles confirmed): your headline and intro, the current line-up, the register button and the sponsors. Edit update_email in event.json before each send."),
+            ("email-update-mailchimp.html", "Update email, Mailchimp", "The same update email with Mailchimp's footer merge tags."),
         ]
         cards = "".join(
             f'<section><h2>{esc(t)}</h2><p>{esc(desc)}</p><p class="meta">{esc(f)} · {sizes.get(f, 0) / 1024:.1f} KB</p>'
@@ -572,10 +640,12 @@ def main() -> int:
         "email.html": b.document("generic"),
         "email-mailchimp.html": b.document("mailchimp"),
         "email-fragment.html": b.fragment(),
+        "email-update.html": b.document("generic", kind="update"),
+        "email-update-mailchimp.html": b.document("mailchimp", kind="update"),
     }
     problems = []
     for name, text in docs.items():
-        problems += check_absolute(name, text, allow_merge_tags=(name == "email-mailchimp.html"))
+        problems += check_absolute(name, text, allow_merge_tags=name.endswith("mailchimp.html"))
         (out / name).write_text(text, encoding="utf-8")
     (out / "event.ics").write_text(b.ics(), encoding="utf-8", newline="")
     pages = {"register/index.html": b.register_page(), "calendar/index.html": b.calendar_page()}

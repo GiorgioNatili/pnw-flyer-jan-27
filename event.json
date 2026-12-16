@@ -12,6 +12,18 @@
     "view_in_browser_label": "View this email in your browser"
   },
 
+  "update_email": {
+    "_readme": "Short follow-up email (email-update.html). Before each send, edit subject, preheader, headline and intro. The line-up, the button and the sponsors come from the rest of this file.",
+    "subject": "Space Oddity update: the line-up for January 28",
+    "preheader": "The latest on Space Oddity · Thursday, January 28, 2027 · Burke Museum, Seattle",
+    "view_in_browser_label": "View this email in your browser",
+    "kicker": "Event update",
+    "headline": "Here is the line-up so far",
+    "intro": "The latest on Space Oddity: who is speaking, when and where, and how to save your place.",
+    "lineup_label": "Line-up",
+    "details_link_label": "Agenda, map and parking on the event page"
+  },
+
   "event": {
     "chapter": "ISSNAF Pacific Northwest Chapter",
     "title_line1": "SPACE",

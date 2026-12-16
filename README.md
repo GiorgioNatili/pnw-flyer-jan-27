@@ -10,7 +10,10 @@ This repository turns the *Space Oddity* flyer (Burke Museum, Seattle, Thursday 
 | [`email.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email.html) | The full email for any tool. Your tool adds its own unsubscribe footer. |
 | [`email-mailchimp.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email-mailchimp.html) | The same email, with Mailchimp's unsubscribe, preferences and postal-address merge tags already in the footer. |
 | [`email-fragment.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email-fragment.html) | Only the 600 px event block, for an HTML or code block inside a newsletter that already exists. |
+| [`email-update.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email-update.html) | The short **update email** for news (registration open, talk titles confirmed). |
+| [`email-update-mailchimp.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email-update-mailchimp.html) | The update email with Mailchimp's footer merge tags. |
 | [`event.ics`](https://giorgionatili.github.io/pnw-flyer-jan-27/event.ics) | A calendar file for Apple Calendar and Outlook. |
+| [`register/`](https://giorgionatili.github.io/pnw-flyer-jan-27/register/) · [`calendar/`](https://giorgionatili.github.io/pnw-flyer-jan-27/calendar/) | Fixed addresses that the emails' buttons point to (see "What changes after an email is sent"). |
 | [`embed.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html) | A helper page with a **Copy HTML** button for each version. |
 
 ## Changing the content
@@ -42,6 +45,14 @@ Each recipient's mailbox keeps a copy of the email's HTML, so **the text and lay
 Under the speakers, the email says **"Line-up as of [date]"** with a link to the latest line-up. The date is the day of the latest build, or `lineup_note.as_of` if you set one. On the web version the same line reads "Last updated [date]".
 
 For news that should reach people again, such as registration opening or the final talk titles, send the **update email** (see below) instead of relying on people reopening the first one.
+
+## Sending an update
+
+`email-update.html` is the follow-up email. It contains your headline and intro, the date and venue, **the current line-up**, the register button, the sponsors and the footer. Before each update:
+
+1. In `event.json`, edit `update_email`: the `subject`, the `preheader`, the `headline` (for example "Registration is open" or "Talk titles are in") and a one- or two-sentence `intro`.
+2. Make any other change the news needs, such as `registration.url` or the speakers' `talk` fields, and commit. The update email picks those up automatically.
+3. Wait for the green tick under **Actions**, then copy `email-update.html` (or the Mailchimp version) from the embed page into a new campaign.
 
 ## Using it in a mailing tool
 
