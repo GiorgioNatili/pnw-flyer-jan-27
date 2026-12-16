@@ -1,0 +1,71 @@
+LIVE LINKS, UPDATE EMAIL, IMAGE VERSIONING: RESULTS LOG
+Date: 16 December 2026 (Seattle)
+Commits: 79284a1 (links), 9e7a647 (update email), ae92ee9 (image versioning)
+Workflow run 49838524344 on ae92ee9: build success, deploy success.
+
+=====================================================================
+QUESTION THAT STARTED THIS
+=====================================================================
+"If I change the number of speakers or sponsors, will people reopening the newsletter see it?"
+Answer: no for text and layout. A sent email is a copy in each mailbox. Only what the email
+points to (pages, files, images) is fetched again. Hence the three tasks below.
+
+=====================================================================
+TASK 1: LINKS THAT STAY CURRENT (79284a1)
+=====================================================================
+New fixed addresses, rebuilt from event.json on every push:
+  /register/   registration.url empty -> holding page ("Registration opens soon", calendar buttons)
+               registration.url set   -> instant redirect (meta refresh + location.replace) with UTM tags
+  /calendar/   always redirects to a Google Calendar entry built from the current date, time and venue
+Email changes:
+  - the main button always points to /register/ ("Go to registration" while pending, "Register now" once open)
+  - "Add to calendar: Google" points to /calendar/; ".ics" to /event.ics
+  - after the speakers: "Line-up as of <build date, Seattle>. Speakers, talks and sponsors may change.
+    See the latest line-up ->" linking to /#speakers. The web version reads "Last updated <date>."
+Checks:
+  - register/ in the "open" state, built from a copy with a sample URL: redirect HTML correct, UTM appended.
+  - redirect mechanism, headless Chrome with a file:// target: "REDIRECT TARGET REACHED". PASSED
+  - live register/: holding page renders (built-in browser screenshot).
+  - live calendar/: forwarded to Google Calendar. Google asked the built-in browser to sign in, which is
+    expected because that browser is not signed in to Google. Not signed in on purpose.
+  - live "See the latest line-up" link: lands on the web version at the Speakers heading,
+    showing "Last updated December 16, 2026".
+
+=====================================================================
+TASK 2: UPDATE EMAIL (9e7a647)
+=====================================================================
+New files: email-update.html (21.6 KB), email-update-mailchimp.html (22.2 KB).
+Content: header (logo, EVENT UPDATE, SPACE ODDITY), headline + intro from update_email in event.json,
+date/time/venue box, current line-up, "line-up as of" note, the register block (same fixed links),
+link to the event page, sponsors, footer. Mailchimp version has the footer merge tags.
+Default copy (edit before each send): subject "Space Oddity update: the line-up for January 28",
+headline "Here is the line-up so far".
+Checks: rendered at 700 px and 390 px (headless Chrome); columns stack on mobile; listed on embed.html.
+
+=====================================================================
+TASK 3: IMAGE VERSIONING (ae92ee9)
+=====================================================================
+Every asset URL ends in ?v=<first 10 hex of the file's SHA-1>, e.g. hero-art.jpg?v=90d93538ae.
+Research before building (web, 16 Dec 2026):
+  - A query string set at send time is written into the email and never changes on reopen:
+    it busts caches for NEW sends only.
+  - Gmail's image proxy follows the host's cache headers; GitHub Pages sends max-age=600 and does not
+    allow custom headers, so Gmail can show a replaced image after about 10 minutes.
+  - Apple Mail Privacy Protection prefetches images at delivery and ignores cache headers:
+    nothing reaches a delivered copy.
+Checks:
+  - changing one asset changes only that asset's ?v= (test on a copy: map-burke.jpg f74c14e2f3 -> c72020ded0).
+  - live: hero-art.jpg served identically with and without ?v=; live SHA-1 prefix 90d93538ae
+    matches the code in the email.
+  - images still render with ?v= on file:// (local preview) and on the live site.
+
+=====================================================================
+LIVE CHECK AFTER DEPLOY
+=====================================================================
+10 pages, all HTTP 200: /, email.html, email-mailchimp.html, email-fragment.html, email-update.html,
+email-update-mailchimp.html, event.ics (text/calendar), embed.html, register/, calendar/.
+30 unique absolute URLs found in them (images with ?v=, pages, redirects' targets, Google Calendar,
+Google Maps, issnaf.org, umbragroup.com, Google Fonts): 30 returned 200, 0 failed.
+All 9 live HTML files are byte-identical to a local build of ae92ee9.
+
+NOT tested: real inboxes (Gmail, Outlook for Windows, Apple Mail).
