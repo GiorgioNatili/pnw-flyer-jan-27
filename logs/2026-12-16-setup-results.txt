@@ -1,0 +1,96 @@
+SPACE ODDITY NEWSLETTER: SETUP AND VERIFICATION LOG
+Date: 16 December 2026 (Seattle)
+Repository: https://github.com/GiorgioNatili/pnw-flyer-jan-27
+Live site:  https://giorgionatili.github.io/pnw-flyer-jan-27/
+
+=====================================================================
+1. INPUT
+=====================================================================
+Designer files from ~/workspace/issnaf/pnw-flyer-jan-2027 (copied to design/):
+  Space-Oddity-flyer.jpg   2200x3356, 825 KB
+  Space-Oddity-flyer.pdf   1 page, 374 KB
+  space-oddity-for-hosting.html   243 KB, six images embedded as base64
+
+Six images extracted from the HTML into assets/:
+  hero-art.jpg 841x834 · logo-issnaf-pnw.jpg 399x352 · map-burke.jpg 466x181
+  sponsor-consolato-sf.jpg 81x95 · sponsor-umbragroup.jpg 303x87 · sponsor-gemateg.jpg 255x87
+Three SVG icons and three timeline dots rendered to PNG (tools/make_icons.py),
+because Gmail and Outlook do not display SVG.
+
+=====================================================================
+2. BUILD (python3 build.py, standard library only)
+=====================================================================
+  index.html             ~30 KB   web version / "view in browser"
+  email.html             ~31 KB   full email, any tool
+  email-mailchimp.html   ~32 KB   full email with Mailchimp footer merge tags
+  email-fragment.html    ~27 KB   600 px block for an existing newsletter
+  event.ics, embed.html, assets/
+All under Gmail's 102 KB clipping limit.
+Built-in guard: the build fails if any src/href is not absolute, or if an asset is missing. PASSED.
+
+=====================================================================
+3. GITHUB PAGES
+=====================================================================
+- First push (8af4f44): the build step passed on GitHub; configure-pages failed with
+  "Get Pages site failed" because Pages was not yet enabled. Expected.
+- Giorgio signed in to GitHub in the built-in browser. Claude set
+  Settings > Pages > Source to "GitHub Actions" and re-ran the workflow.
+- Run 49834974145, attempt 2: build success, deploy success.
+- Warning on that run: actions/configure-pages@v5 targets Node.js 20.
+  Fixed in this commit: configure-pages@v6 and checkout@v6 (both Node 24).
+
+=====================================================================
+4. LIVE CHECK (curl from the cloud workspace, after deploy)
+=====================================================================
+Pages served (HTTP status, content type):
+  200 text/html      /
+  200 text/html      /email.html
+  200 text/html      /email-mailchimp.html
+  200 text/html      /email-fragment.html
+  200 text/calendar  /event.ics
+  200 text/html      /embed.html
+Every absolute URL found in src/href/content across the HTML files: 24 unique, 24 returned 200, 0 failed.
+  13 assets under /assets/, the 4 pages, event.ics, Google Calendar link,
+  Google Maps link, issnaf.org (with UTM), umbragroup.com, Google Fonts CSS.
+The live HTML files are byte-identical to a local build of the same commit.
+
+Visual check in the built-in browser:
+  desktop: layout matches the flyer's order (hero, facts band, speakers,
+           agenda + location, call to action, sponsors, footer); all images load.
+  mobile (375x812): columns stack into one; hero art fills the width; text aligned.
+Local headless Chrome renders at 700 px and 390 px gave the same result.
+
+NOT tested: real inboxes (Gmail, Outlook for Windows, Apple Mail). Send a test
+from the mailing tool before the campaign goes out.
+
+=====================================================================
+5. FACT CHECK OF THE FLYER'S CONTENT (web, 16 Dec 2026)
+=====================================================================
+Verified:
+  - 28 January 2027 is a Thursday.
+  - Burke Museum address: 4303 Memorial Way NE, Seattle, WA 98195 (burkemuseum.org).
+  - PST is correct for January; 6:00-9:30 PM PST = 02:00-05:30 UTC on 29 Jan (used in .ics and Google link).
+  - Roberto Carlino: aerospace engineer at NASA Ames (older public bio).
+  - UMBRAGROUP: leading maker of aerospace ball screws; plants in Italy, Germany and the US.
+
+Disputed (kept as in the flyer, needs a decision):
+  - Parking. The flyer says "N5 lot and Central Garage". Burke's own Directions & Parking page
+    names the N1 lot, next to the museum, and the "Central Plaza Garage".
+  - Alessandro Alcibiade, "ESA Commander". A University of Pisa page describes him as an
+    Italian Navy medical officer trained as a flight surgeon at the US Navy's aerospace medical
+    institute. No source found for an ESA title; "Commander" may be his Navy rank.
+
+Not verified (no public source found):
+  - Michele De Giuli, "Lead Stage Architect, New Glenn GS1, Blue Origin".
+
+=====================================================================
+6. CHOICES MADE FOR EMAIL (not in the flyer)
+=====================================================================
+  - No registration link yet, so the blue block reads SAVE THE DATE, with an
+    "Add to Google Calendar" button and an .ics link, in place of a REGISTER NOW
+    button that would go nowhere. It switches automatically once registration.url is set.
+  - QR code omitted from the email: the reader is already on a device. The button does that job.
+  - "ODDITY" gradient: per-letter colours, because gradient text can vanish in Gmail.
+  - Subject line and preheader drafted by Claude (event.json > email).
+  - UTM tags on issnaf.org and the registration link (campaign: pnw-space-oddity-2027).
+  - Sponsor links: only UMBRAGROUP has one (umbragroup.com); the consulate and GEMATEG are empty in event.json.
