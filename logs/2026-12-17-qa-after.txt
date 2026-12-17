@@ -9,6 +9,7 @@ INFO image    logo-gemateg.png prints at 202 ppi
 INFO text     smallest text 7.9 pt: text "Consolato Generale d’Italia" (span at 239,911)
 INFO pdf      1 page(s)
 INFO pdf      6 fonts, 0 Type 3 (print shops often refuse Type 3), 0 not embedded
+INFO pdf      PDF text matches the page word for word
 INFO pdf      3 links, each clickable area on its element (page offset 24.4, 27.1 px)
 PASS     no layout or print problems found
 == 960 (flyer.html)

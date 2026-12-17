@@ -82,7 +82,10 @@ async function checkColumnCut(size, left, right) {
   }
 }
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+// --font-render-hinting=none: Playwright's Chromium on Linux otherwise rounds letter widths to whole pixels
+// (hinting); with the static fonts in fonts/ that spreads letters apart in the PDF ("Registrat ion").
+const LAUNCH = { args: ['--font-render-hinting=none'], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) };
+const browser = await chromium.launch(LAUNCH);
 try {
   for (const size of SIZES) {
     const tab = await open(browser, size.page, size.viewport, SCALE);

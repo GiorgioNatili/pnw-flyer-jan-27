@@ -29,9 +29,18 @@ FOUND -> FIXED
    (render.mjs sets the @page margins; Chrome ignores pdf() margins when the page has its own @page rule).
    A 6 px slack keeps Chrome from adding a blank 2nd page.
 10. Report-only QA step added to the GitHub workflow (never blocks publishing).
+11. Found after the first publish: the PDF built on GitHub spread letters apart after the switch to static fonts
+    ("Registrat ion", "det ails", "Consolat o"). Cause: Playwright's Chromium on Linux rounds the letter widths of
+    hinted fonts to whole pixels ("Welcome & Registration" 180.4 px instead of 173.4 px). Reproduced here with
+    the same Chromium (160.0.8195.19, headless shell). -> render.mjs and qa.mjs launch Chromium with
+    --font-render-hinting=none: 173.4 px, and the PDF is pixel-identical to the reviewed one.
+    New QA check so it cannot come back unseen: every word in the PDF text must be a word on the page
+    (letter-spaced labels excepted). Against the broken GitHub PDF it FAILs (regist, rat, ails, olat, ...);
+    against the new build it passes.
 
 RESULT (2026-12-17-qa-after.txt)
-  PDF:  PASS. 1 page, 6 fonts embedded, 0 Type 3, 3 links each on its element.
+  PDF:  PASS. 1 page, 6 fonts embedded, 0 Type 3, PDF text matches the page word for word,
+        3 links each on its element.
         Pictures print at 202-313 ppi. Smallest text 7.9 pt.
   960:  PASS
   600:  PASS

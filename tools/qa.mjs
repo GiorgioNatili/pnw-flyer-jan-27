@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://giorgionatili.github.io/pnw-flyer-jan-27/';
-const PDF_FILE = path.join(ROOT, 'newsletter', 'space-oddity-us-letter.pdf');
+const PDF_FILE = process.env.QA_PDF || path.join(ROOT, 'newsletter', 'space-oddity-us-letter.pdf');
 const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 // groups: separate blocks; two things in different groups must keep minGap px apart.
@@ -178,12 +178,14 @@ function measure({ card: cardSel, groups: groupSel, minGap, print, sponsors }) {
 
   // links, for the PDF check
   const links = [...card.querySelectorAll('a[href]')].map((a) => ({ href: a.href, r: a.getBoundingClientRect().toJSON() }));
-  return { findings: out, links, card: C.toJSON() };
+  // widely letter-spaced labels (SPEAKERS, LOCATION…) come out of PDF text extraction in pieces: list them
+  const tracked = [...card.querySelectorAll('*')].filter((e) => { const cs = getComputedStyle(e); return parseFloat(cs.letterSpacing) > 0.1 * parseFloat(cs.fontSize); }).map((e) => e.innerText).join(' ');
+  return { findings: out, links, card: C.toJSON(), text: card.innerText, tracked };
 }
 
 function have(cmd) { try { execFileSync('which', [cmd], { stdio: 'ignore' }); return true; } catch { return false; } }
 
-async function checkPdf(links) {
+async function checkPdf(links, pageText, tracked) {
   const out = [];
   const add = (level, check, msg) => out.push({ level, check, msg });
   let pdf;
@@ -196,6 +198,12 @@ async function checkPdf(links) {
   const notEmb = fonts.filter((f) => / no +(yes|no) +(yes|no) +\d/.test(f)).length;
   add(t3 ? 'FAIL' : 'INFO', 'pdf', `${fonts.length} fonts, ${t3} Type 3 (print shops often refuse Type 3), ${notEmb} not embedded`);
   if (notEmb) add('FAIL', 'pdf', `${notEmb} fonts are not embedded`);
+  // every word in the PDF must be a word on the page: catches letters spread apart ("Registrat ion")
+  const words = (t) => t.normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1);
+  const known = new Set(words(pageText));
+  const spaced = words(tracked);
+  const odd = [...new Set(words(execFileSync('pdftotext', [PDF_FILE, '-']).toString()))].filter((w) => !known.has(w) && !spaced.some((t) => t.includes(w)));
+  add(odd.length ? 'FAIL' : 'INFO', 'pdf', odd.length ? `words in the PDF that are not on the page (letters spread apart?): ${odd.slice(0, 12).join(', ')}` : 'PDF text matches the page word for word');
   const smask = (pdf.toString('latin1').match(/\/SMask/g) || []).length;
   if (smask) add('WARN', 'pdf', `${smask} soft-masked images (shadows/transparency): some viewers draw them as hard boxes`);
   // link rectangles: each must sit on its element (same offset for all links)
@@ -233,7 +241,10 @@ async function checkPdf(links) {
   return out;
 }
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+// --font-render-hinting=none: Playwright's Chromium on Linux otherwise rounds letter widths to whole pixels
+// (hinting); with the static fonts in fonts/ that spreads letters apart in the PDF ("Registrat ion").
+const LAUNCH = { args: ['--font-render-hinting=none'], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) };
+const browser = await chromium.launch(LAUNCH);
 const lines = [];
 let fails = 0;
 try {
@@ -245,7 +256,7 @@ try {
     if (t.print) await tab.emulateMedia({ media: 'print' });
     const res = await tab.evaluate(measure, t);
     let findings = res.findings;
-    if (t.print) findings = findings.concat(await checkPdf(res.links));
+    if (t.print) findings = findings.concat(await checkPdf(res.links, res.text, res.tracked));
     lines.push(`== ${t.name}`);
     for (const f of findings) { lines.push(`${f.level.padEnd(4)} ${f.check.padEnd(8)} ${f.msg}`); if (f.level === 'FAIL') fails++; }
     if (!findings.some((f) => f.level !== 'INFO')) lines.push('PASS     no layout or print problems found');
