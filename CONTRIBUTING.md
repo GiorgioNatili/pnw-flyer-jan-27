@@ -28,7 +28,7 @@ npx playwright install chromium  # once; or skip it and set CHROME_PATH to a Chr
 1. Make a branch: `git switch -c text-update`.
 2. Edit `index.html` and `flyer.html` with any editor or tool you like. Content lives in both: `index.html` makes the event page and the 600 and 400 px pictures, `flyer.html` makes the 960 px pictures and the PDF. The comment at the top of each lists the rules that keep sent newsletters working; README.md explains speakers, sponsors and images.
 3. Look at the pages: open `index.html` and `flyer.html` in a browser. Its images load from the live site, so a brand-new image shows only after you publish; the render below shows it right away.
-4. Draw the pictures and the PDF: `npm run render`. They land in `newsletter/600/`, `newsletter/400/`, `newsletter/960/` and `newsletter/space-oddity-us-letter.pdf`; open them to check the cut lines and the page (see section 5).
+4. Draw the pictures and the PDF: `npm run render`. They land in `newsletter/600/`, `newsletter/400/`, `newsletter/960/` and `newsletter/space-oddity-us-letter.pdf`; open them to check the cut lines and the page (see section 5). Then run `npm run qa`: it reports overlaps, blocks that are too close, logos that are not aligned, text that is too pale or too small to print, and PDF problems (more than one page, Type 3 fonts, links off their spot). Fix every FAIL before you publish; a WARN is a note.
 5. Commit, push the branch, and open a pull request, or push to `main` if the repository has no review rule. A push to `main` publishes.
 6. Check the run under **Actions**, then the [embed page](https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html).
 
@@ -109,7 +109,9 @@ Each working session adds a short results log to `logs/` (for example `2026-12-1
 | `… needs an element matching "table.container"` (or `".f"`) `and one with id="register-area"` | One of the markers was removed from that page | Put it back |
 | `… would be empty: check where id="register-area" sits` | The register block moved to the very top or bottom of the card | Move it back between other sections |
 | An image is missing in the pictures | The image is not in `assets/`, or its address is not the site's full address | Check the path and the spelling |
-| Fonts look different locally | Google Fonts is blocked on your network | Harmless locally; GitHub's build has the fonts |
+| Fonts look different locally | Google Fonts is blocked on your network (`index.html` only; `flyer.html` uses `fonts/`) | Harmless locally; GitHub's build has the fonts |
+| `npm run qa` says `Type 3` | `flyer.html` loads a variable font (for example from Google Fonts) | Keep the `@font-face` lines that point to `fonts/` |
+| `npm run qa` says `sponsors` | A logo file has white margins, or a logo got its own height | Cut the file tight to the logo; remove the extra `height` |
 | `The 960 cut moved: embed/960.html expects …` | The register box in `flyer.html` moved sideways or changed width | Put it back where it was; for a new layout, add a new versioned size (section 6) |
 | `flyer taller than a Letter page … printed … px wide` (a note, not an error) | The flyer's content grew | Fine as is; to keep the full width, shorten text or reduce a section's height in `flyer.html` |
 | `browserType.launch: Executable doesn't exist` | Chromium is not installed | `npx playwright install chromium`, or set `CHROME_PATH` |

@@ -46,7 +46,7 @@ const SIZES = [
 // The printable flyer: flyer.html on US Letter with 0.25 in margins = 768 x 1008 CSS px of printable area.
 const PDF = { page: 'flyer.html', name: 'space-oddity-us-letter.pdf', width: 768, height: 1008, margin: '0.25in' };
 
-const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf', '.ics': 'text/calendar' };
+const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf', '.ics': 'text/calendar', '.woff2': 'font/woff2' };
 
 // Serve the site's own addresses from this folder, so new or changed images show before they are published.
 async function serveLocal(route) {
@@ -120,17 +120,24 @@ try {
   // the flyer is drawn narrower (it scales as one piece), so it always fits on one page.
   const tab = await open(browser, PDF.page, PDF.width, 1);
   await tab.emulateMedia({ media: 'print' });
-  const h = await tab.evaluate(() => document.querySelector('.f').getBoundingClientRect().height);
+  let h = await tab.evaluate(() => document.querySelector('.f').getBoundingClientRect().height);
   if (h > PDF.height) {
     const width = Math.floor(PDF.width * PDF.height / h);
     await tab.addStyleTag({ content: `.stage{width:${width}px!important;max-width:${width}px!important;margin:0 auto!important}` });
     console.log(`flyer taller than a Letter page (${Math.round(h)} px): printed ${width} px wide instead of ${PDF.width}`);
+    h = PDF.height;
   }
+  // centre the flyer from top to bottom: split the spare height between the top and bottom margins
+  const spare = Math.max(0, PDF.height - h - 6) / 2 / 96; // inches; 6 px of slack, or Chrome adds a blank 2nd page
+  const m = parseFloat(PDF.margin);
+  const top = `${(m + spare).toFixed(3)}in`;
+  // flyer.html's own @page margin wins over pdf() margins in Chrome, so set the page margins in CSS
+  await tab.addStyleTag({ content: `@page{margin:${top} ${PDF.margin}}` });
   await tab.pdf({
     path: path.join(ROOT, 'newsletter', PDF.name),
     format: 'Letter',
     printBackground: true,
-    margin: { top: PDF.margin, right: PDF.margin, bottom: PDF.margin, left: PDF.margin },
+    margin: { top, right: PDF.margin, bottom: top, left: PDF.margin },
   });
   console.log(`newsletter/${PDF.name}  US Letter, one page (flyer ${Math.round(h)} of ${PDF.height} px tall)`);
   await tab.close();

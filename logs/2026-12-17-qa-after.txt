@@ -1,0 +1,22 @@
+== PDF (flyer.html printed, 768 px = 8 in)
+INFO sponsors logo-consolato-sf.png 31x34.3 centre 924.1; logo-umbragroup.png 125x34.3 centre 924.1; logo-gemateg.png 116x34.3 centre 924.1
+INFO image    hero-art.jpg prints at 215 ppi
+INFO image    logo-issnaf-pnw.jpg prints at 313 ppi
+INFO image    map-burke.jpg prints at 216 ppi
+INFO image    logo-consolato-sf.png prints at 224 ppi
+INFO image    logo-umbragroup.png prints at 227 ppi
+INFO image    logo-gemateg.png prints at 202 ppi
+INFO text     smallest text 7.9 pt: text "Consolato Generale d’Italia" (span at 239,911)
+INFO pdf      1 page(s)
+INFO pdf      6 fonts, 0 Type 3 (print shops often refuse Type 3), 0 not embedded
+INFO pdf      3 links, each clickable area on its element (page offset 24.4, 27.1 px)
+PASS     no layout or print problems found
+== 960 (flyer.html)
+INFO sponsors logo-consolato-sf.png 39x42.8 centre 1155.2; logo-umbragroup.png 156x42.8 centre 1155.2; logo-gemateg.png 145x42.8 centre 1155.2
+PASS     no layout or print problems found
+== 600 (index.html)
+PASS     no layout or print problems found
+== 400 (index.html)
+WARN image    map-burke.jpg is blown up 1.5x in the 2x picture (soft)
+
+All checks passed

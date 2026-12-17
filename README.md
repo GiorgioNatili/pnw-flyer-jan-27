@@ -54,7 +54,7 @@ Edit `index.html` and `flyer.html`, then push. Each part of both pages starts wi
 - **A speaker:**
   - In `index.html`, each speaker is one `<div class="col">` block holding a name, a role, a coloured bar and a talk title. Copy a block to add a speaker, delete one to remove a speaker. The page shows two per row.
   - In `flyer.html`, each speaker is one `<div class="sp">` line; `--c` is the colour of its bar. The column widths are set in the `.cards{grid-template-columns:…}` line of the `<style>` block: one value per speaker, so add or remove a value with the speaker.
-- **A sponsor:** in `index.html`, each sponsor is one `<div class="col">` block with its logo; in `flyer.html`, one `<img>` (or the `<div class="cn">` with a name) in the SPONSORS section. Put the new logo in `assets/` and point the `<img src="…">` at its full address, for example `https://giorgionatili.github.io/pnw-flyer-jan-27/assets/new-logo.jpg`.
+- **A sponsor:** in `index.html`, each sponsor is one `<div class="col">` block with its logo; in `flyer.html`, one `<img>` (or the `<div class="cn">` with a name) in the SPONSORS section. Put the new logo in `assets/` and point the `<img src="…">` at its full address, for example `https://giorgionatili.github.io/pnw-flyer-jan-27/assets/logo-new.png`. **Cut the logo file tight to the logo (no white margin) and make its background pure white**, like the `assets/logo-*.png` files: every sponsor logo is then drawn at the same height (`flyer.html`: `.sl img{height:7em}`; `index.html`: `height="36"` with the width that keeps its proportions), so the row lines up. `npm run qa` checks it. The old `sponsor-*.jpg` files stay only for emails sent before this change.
 - **Links on the page:** change any `href`. Links work on the live page; in the newsletter, the only click targets are the two areas above.
 - **Images:** put them in `assets/` and use full `https://` addresses. When you replace an image, keep its pixel size so the layout does not shift.
 
@@ -89,10 +89,12 @@ Printing `flyer.html` from a browser gives the same page. Printing the event pag
 | `flyer.html` | The flyer layout; source of the 960 px pictures and the PDF | You |
 | `register/index.html` | One link: where the Register area goes | You |
 | `event.ics` | Calendar file (Apple Calendar, Outlook), linked from the page | You, if the date or place changes |
-| `assets/` | Images and icons | You |
+| `assets/` | Images and icons; sponsor logos are `logo-*.png` | You |
+| `fonts/` | Inter, kept here so the PDF embeds real fonts (licence inside) | Nobody |
 | `embed/960.html`, `embed/600.html`, `embed/400.html` | The code to paste into newsletters | Nobody, after the first send |
 | `embed.html` | The landing page: every size, with previews and Copy HTML buttons | Rarely |
 | `tools/render.mjs` | Turns both pages into the pictures and the PDF | See CONTRIBUTING.md |
+| `tools/qa.mjs` | `npm run qa`: layout and print check (overlaps, spacing, sponsor alignment, contrast, PDF fonts and links) | See CONTRIBUTING.md |
 | `.github/workflows/pages.yml` | Runs the render and publishes on every push to `main` | See CONTRIBUTING.md |
 | `newsletter/` | The pictures and the PDF; made by GitHub on every push, not stored in the repository | Nobody |
 | `design/` | The designer's original flyer (JPG, PDF, HTML), for reference | Nobody |

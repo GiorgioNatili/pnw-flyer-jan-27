@@ -24,8 +24,14 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Draw index.html into newsletter/600 and newsletter/400
+      - name: Draw index.html and flyer.html into the newsletter pictures and the PDF
         run: npm run render
+      # Report only: a FAIL shows in this step's log (red) but never stops publishing.
+      - name: Layout and print check (npm run qa)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq qpdf poppler-utils > /dev/null
+          npm run qa
       - name: Collect the site (everything except tooling)
         run: rsync -a --exclude .git --exclude .github --exclude node_modules --exclude _site ./ _site/
       - uses: actions/configure-pages@v6

@@ -1,0 +1,45 @@
+2026-12-17  Quality pass: printing and layout of the flyer (PDF, 960) and the email layouts (600, 400)
+
+HOW
+New check: tools/qa.mjs (npm run qa). It opens each layout as render.mjs draws it and measures every text line,
+picture, icon and coloured box: overlaps, things sticking out of their box, clipped content, blocks closer than
+the minimum gap, sponsor logo heights and centre line, print resolution, text size and contrast, and the PDF
+(pages, fonts, where the clickable areas sit). Full reports: 2026-12-17-qa-before.txt (first run, before the
+fixes; it still had false alarms from measuring text on the font's full height, fixed in the check itself) and
+2026-12-17-qa-after.txt.
+
+FOUND -> FIXED
+1. Sponsors, flyer (PDF and 960): the consulate seal was 86 px tall against 37 px for the other logos, overlapped the
+   footer bar by 4-5 px and sat 3 px from the map. The logo files carried uneven white margins, so equal CSS heights
+   did not give equal logos.
+   -> new files assets/logo-consolato-sf.png, logo-umbragroup.png, logo-gemateg.png: cut tight to the logo,
+      near-white JPEG noise turned pure white (no faint grey box on paper). Every logo 7em tall on one centre line;
+      the last logo ends on the right content edge (it stopped 8em short before). Old sponsor-*.jpg kept for
+      emails sent before this change.
+2. Sponsors, 600/400: seal 47 px vs 40 px logos -> all 36 px tall, proportions kept (32x36, 131x36, 122x36).
+3. PDF fonts: all 29 fonts were Type 3 (Chrome writes the variable Inter from Google Fonts that way; print shops
+   often refuse Type 3) -> static Inter in fonts/ (Latin subset, OFL licence), loaded by flyer.html: 6 real fonts,
+   0 Type 3.
+4. QR placeholder ("QR", "Registration link to be added"): contrast 1.94:1, too pale to print -> #5f6db6, 4.83:1.
+5. "Talk title to be confirmed": 3.14:1 -> #69738f, 4.72:1 (flyer and index.html).
+6. "Registration opening soon", "Add to calendar:" (index.html, on blue): 4.30:1 -> #e2ecff, 4.83:1.
+7. Seal resolution: printed at 106 ppi (blown up) -> 224 ppi at its new size; 2.3x blow-up in the 960 picture gone.
+8. Location heading to address: 7.6 px -> more room (.55em margin).
+9. PDF placement: flyer sat at the top margin with the spare height at the bottom -> centred top to bottom
+   (render.mjs sets the @page margins; Chrome ignores pdf() margins when the page has its own @page rule).
+   A 6 px slack keeps Chrome from adding a blank 2nd page.
+10. Report-only QA step added to the GitHub workflow (never blocks publishing).
+
+RESULT (2026-12-17-qa-after.txt)
+  PDF:  PASS. 1 page, 6 fonts embedded, 0 Type 3, 3 links each on its element.
+        Pictures print at 202-313 ppi. Smallest text 7.9 pt.
+  960:  PASS
+  600:  PASS
+  400:  PASS, one WARN: map-burke.jpg is 466 px wide, so the 400 px picture enlarges it 1.5x (slightly soft).
+        The designer's PDF has the same 466 px map; a larger map file would fix it.
+  Sponsors, PDF: all 34.3 px tall, centre 924.1 px for all three.
+
+NOT FIXABLE HERE
+  The consulate seal source is 81x95 px in the designer's PDF too; it prints fine at its new size, but a bigger
+  file from the consulate would be sharper in the 960 picture.
+NOT DONE: a paper print; opening the PDF in macOS Preview.

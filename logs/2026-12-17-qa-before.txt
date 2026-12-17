@@ -1,0 +1,74 @@
+== PDF (flyer.html printed, 768 px = 8 in)
+FAIL overlap  img "sponsor-consolato-sf.jpg" (img at 206,878) overlaps box "footer.foot" (footer.foot at 0,961) by 73.6 x 4.0 px
+FAIL spill    text "Roberto Carlino" (h3 at 285,425) sticks out of div.sp by 1.0 px
+FAIL spill    text "UMBRAGROUP" (h3 at 502,425) sticks out of div.sp by 1.0 px
+FAIL tight    img "ISSNAF Pacific Northwest" (img.logo at 27,16) and text "SPACE" (b at 27,129): 5.7 px apart (min 8)
+FAIL tight    text "Burke Museum of Natural History " (h2.n at 275,628) and text "University of Washington" (p at 275,656): 7.6 px apart (min 8)
+FAIL tight    img "Map showing the Burke Mu" (img at 275,795) and img "sponsor-consolato-sf.jpg" (img at 206,878): 2.9 px apart (min 8)
+FAIL tight    img "sponsor-consolato-sf.jpg" (img at 206,878) and text "Building connections. Sharing kn" (span at 33,968): 3.3 px apart (min 8)
+FAIL sponsors logos in one row have different heights: sponsor-consolato-sf.jpg 74x86.3 centre 921.6; sponsor-umbragroup.jpg 130x37.2 centre 921.6; sponsor-gemateg.jpg 109x37.2 centre 921.6
+INFO sponsors sponsor-consolato-sf.jpg 74x86.3 centre 921.6; sponsor-umbragroup.jpg 130x37.2 centre 921.6; sponsor-gemateg.jpg 109x37.2 centre 921.6
+INFO image    hero-art.jpg prints at 215 ppi
+INFO image    logo-issnaf-pnw.jpg prints at 313 ppi
+INFO image    map-burke.jpg prints at 216 ppi
+WARN image    sponsor-consolato-sf.jpg prints at 106 ppi
+INFO image    sponsor-umbragroup.jpg prints at 224 ppi
+INFO image    sponsor-gemateg.jpg prints at 224 ppi
+WARN text     text "Talk title to be confirmed" (p.t at 33,512) contrast 3.14:1 (small text needs 4.5:1)
+WARN text     text "Talk title to be confirmed" (p.t at 285,512) contrast 3.14:1 (small text needs 4.5:1)
+FAIL text     text "QR" (b at 591,681) contrast 1.94:1 (large text needs 3:1)
+FAIL text     text "Registration link" (span at 570,724) contrast 1.94:1 (small text needs 4.5:1)
+FAIL text     text "to be added" (span at 582,741) contrast 1.94:1 (small text needs 4.5:1)
+INFO text     smallest text 7.9 pt: text "Consolato Generale d’Italia" (span at 297,908)
+INFO pdf      1 page(s)
+FAIL pdf      29 fonts, 29 Type 3 (print shops often refuse Type 3), 0 not embedded
+FAIL pdf      link https://www.issnaf.org/: clickable area 100x16 px, element 100x13 px
+INFO pdf      3 links, each clickable area on its element (page offset 24.4, 23.8 px)
+== 960 (flyer.html)
+FAIL overlap  text "QR" (b at 739,851) overlaps text "Registration link" (span at 712,905) by 63.1 x 1.3 px
+FAIL overlap  img "sponsor-consolato-sf.jpg" (img at 258,1098) overlaps box "footer.foot" (footer.foot at 0,1201) by 92.0 x 5.0 px
+FAIL spill    text "O" (span at 231,162) sticks out of span.g by 9.0 px
+FAIL spill    text "D" (span at 275,162) sticks out of span.g by 9.0 px
+FAIL spill    text "D" (span at 316,162) sticks out of span.g by 9.0 px
+FAIL spill    text "I" (span at 357,162) sticks out of span.g by 9.0 px
+FAIL spill    text "T" (span at 371,162) sticks out of span.g by 9.0 px
+FAIL spill    text "Y" (span at 410,162) sticks out of span.g by 9.0 px
+FAIL spill    text "Roberto Carlino" (h3 at 356,531) sticks out of div.sp by 2.0 px
+FAIL spill    text "UMBRAGROUP" (h3 at 628,531) sticks out of div.sp by 2.0 px
+FAIL tight    img "ISSNAF Pacific Northwest" (img.logo at 34,20) and text "SPACE" (b at 34,162): 6.9 px apart (min 10)
+FAIL tight    img "Map showing the Burke Mu" (img at 343,994) and img "sponsor-consolato-sf.jpg" (img at 258,1098): 3.6 px apart (min 10)
+FAIL tight    img "sponsor-consolato-sf.jpg" (img at 258,1098) and text "Building connections. Sharing kn" (span at 42,1211): 4.6 px apart (min 10)
+FAIL sponsors logos in one row have different heights: sponsor-consolato-sf.jpg 92x107.9 centre 1152.1; sponsor-umbragroup.jpg 162x46.5 centre 1152.1; sponsor-gemateg.jpg 136x46.5 centre 1152.1
+INFO sponsors sponsor-consolato-sf.jpg 92x107.9 centre 1152.1; sponsor-umbragroup.jpg 162x46.5 centre 1152.1; sponsor-gemateg.jpg 136x46.5 centre 1152.1
+WARN image    sponsor-consolato-sf.jpg is blown up 2.3x in the 2x picture (soft)
+WARN text     text "Talk title to be confirmed" (p.t at 42,640) contrast 3.14:1 (small text needs 4.5:1)
+WARN text     text "Talk title to be confirmed" (p.t at 356,640) contrast 3.14:1 (small text needs 4.5:1)
+FAIL text     text "QR" (b at 739,851) contrast 1.94:1 (large text needs 3:1)
+FAIL text     text "Registration link" (span at 712,905) contrast 1.94:1 (small text needs 4.5:1)
+FAIL text     text "to be added" (span at 727,926) contrast 1.94:1 (small text needs 4.5:1)
+== 600 (index.html)
+FAIL sponsors logos in one row have different heights: sponsor-consolato-sf.jpg 40x47.0 centre 1881.5; sponsor-umbragroup.jpg 139x40.0 centre 1881.5; sponsor-gemateg.jpg 117x40.0 centre 1881.5
+INFO sponsors sponsor-consolato-sf.jpg 40x47.0 centre 1881.5; sponsor-umbragroup.jpg 139x40.0 centre 1881.5; sponsor-gemateg.jpg 117x40.0 centre 1881.5
+WARN text     text "Talk title to be confirmed" (td at 28,862) contrast 3.14:1 (small text needs 4.5:1)
+WARN text     text "Talk title to be confirmed" (td at 312,862) contrast 3.14:1 (small text needs 4.5:1)
+WARN text     text "Registration opening soon" (td at 170,1577) contrast 4.30:1 (small text needs 4.5:1)
+WARN text     text "Add to calendar:" (td at 155,1735) contrast 4.30:1 (small text needs 4.5:1)
+WARN text     text "·" (td at 304,1735) contrast 4.30:1 (small text needs 4.5:1)
+== 400 (index.html)
+FAIL overlap  text "O" (span at 20,246) overlaps img "Illustration: the Earth " (img.fluid at 0,303) by 38.3 x 6.0 px
+FAIL overlap  text "D" (span at 58,246) overlaps img "Illustration: the Earth " (img.fluid at 0,303) by 35.6 x 6.0 px
+FAIL overlap  text "D" (span at 94,246) overlaps img "Illustration: the Earth " (img.fluid at 0,303) by 35.6 x 6.0 px
+FAIL overlap  text "I" (span at 129,246) overlaps img "Illustration: the Earth " (img.fluid at 0,303) by 13.1 x 6.0 px
+FAIL overlap  text "T" (span at 143,246) overlaps img "Illustration: the Earth " (img.fluid at 0,303) by 33.7 x 6.0 px
+FAIL overlap  text "Y" (span at 176,246) overlaps img "Illustration: the Earth " (img.fluid at 0,303) by 38.3 x 6.0 px
+INFO sponsors sponsor-consolato-sf.jpg 40x47.0 centre 2980.0
+INFO sponsors sponsor-umbragroup.jpg 139x40.0 centre 3039.5
+INFO sponsors sponsor-gemateg.jpg 117x40.0 centre 3095.5
+WARN image    map-burke.jpg is blown up 1.5x in the 2x picture (soft)
+WARN text     text "Talk title to be confirmed" (td at 20,1518) contrast 3.14:1 (small text needs 4.5:1)
+WARN text     text "Talk title to be confirmed" (td at 20,1660) contrast 3.14:1 (small text needs 4.5:1)
+WARN text     text "Registration opening soon" (td at 70,2653) contrast 4.30:1 (small text needs 4.5:1)
+WARN text     text "Add to calendar:" (td at 55,2833) contrast 4.30:1 (small text needs 4.5:1)
+WARN text     text "·" (td at 204,2833) contrast 4.30:1 (small text needs 4.5:1)
+
+37 problem(s) found
