@@ -1,5 +1,6 @@
-name: Build newsletter and publish to GitHub Pages
+name: Render newsletter pictures and publish to GitHub Pages
 
+# Runs on every push to main: draws index.html into the newsletter pictures, then publishes the site.
 on:
   push:
     branches: [main]
@@ -19,12 +20,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Build site/ from event.json (fails if any link or image is not an absolute URL)
-        run: python3 build.py
+      - name: Install Playwright and its Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Draw index.html into newsletter/600 and newsletter/400
+        run: npm run render
+      - name: Collect the site (everything except tooling)
+        run: rsync -a --exclude .git --exclude .github --exclude node_modules --exclude _site ./ _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: _site
 
   deploy:
     needs: build

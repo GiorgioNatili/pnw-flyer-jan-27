@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Embed Space Oddity in a newsletter</title>
+<style>
+  body { margin: 0; padding: 32px 16px; background: #eef1f8; color: #0b1b4d; font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p { line-height: 1.5; margin: 6px 0; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 20px; }
+  section { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(11,27,77,.08); }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  button { font: inherit; font-weight: 700; background: #1d5bd8; color: #fff; border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; margin: 8px 0 14px; }
+  .preview { border-top: 1px solid #d5dcec; padding-top: 14px; }
+  a { color: #1d5bd8; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Embed Space Oddity in a newsletter</h1>
+  <p>Pick the size that fits your newsletter, click <b>Copy HTML</b>, and paste it into an HTML or code block. Paste it once: the pictures load from the <a href="https://giorgionatili.github.io/pnw-flyer-jan-27/">event page</a> every time the email is opened, so readers see its latest version.</p>
+  <p><b>600 px</b> fits most newsletter templates. <b>400 px</b> uses the stacked phone layout: choose it for narrow columns or newsletters read mostly on phones.</p>
+  <div class="sizes">
+    <section><h2>600 px</h2><button data-f="embed/600.html">Copy HTML</button><div class="preview" data-f="embed/600.html" style="width:600px;max-width:100%"></div></section>
+    <section><h2>400 px</h2><button data-f="embed/400.html">Copy HTML</button><div class="preview" data-f="embed/400.html" style="width:400px;max-width:100%"></div></section>
+  </div>
+</main>
+<script>
+  for (const box of document.querySelectorAll('.preview')) {
+    fetch(box.dataset.f, { cache: 'no-store' }).then(r => r.text()).then(t => { box.innerHTML = t; });
+  }
+  for (const b of document.querySelectorAll('button[data-f]')) {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(await (await fetch(b.dataset.f, { cache: 'no-store' })).text()); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Copy failed: open ' + b.dataset.f; }
+      setTimeout(() => (b.textContent = 'Copy HTML'), 2500);
+    });
+  }
+</script>
+</body>
+</html>

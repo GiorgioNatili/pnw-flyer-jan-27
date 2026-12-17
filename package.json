@@ -1,0 +1,12 @@
+{
+  "name": "pnw-flyer-jan-27",
+  "private": true,
+  "type": "module",
+  "description": "Space Oddity newsletter: index.html rendered into newsletter pictures",
+  "scripts": {
+    "render": "node tools/render.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1"
+  }
+}
