@@ -1,0 +1,50 @@
+FLYER LAYOUT: US LETTER PDF AND 960 PX FROM THE DESIGNER'S FLYER: RESULTS LOG
+Date: 17 December 2026 (Seattle)
+Commits: 01229e3 (flyer.html + PDF + 960 cut), 041fc71 (960 embed code, landing page, docs), then this log.
+Workflow run 50123477462 on 041fc71: success.
+
+REQUEST (Giorgio)
+- The PDF must have the layout of the attached flyer (= design/Space-Oddity-flyer.pdf, 1 page,
+  824.88 x 1259.04 pt, i.e. 11.46 x 17.49 in), with the speakers changed (De Giuli removed).
+- The 960 layout was only the 600 layout made bigger: rebuild it from the flyer's layout.
+
+WHAT CHANGED
+1. flyer.html (new): the designer's flyer (design/space-oddity-for-hosting.html) rebuilt as editable HTML:
+   - base64 images replaced by the assets/ files (full https addresses); designer's edit toolbar removed;
+     Inter loaded from Google Fonts; section comments; editing rules at the top.
+   - Speakers: three columns (Alcibiade, Carlino, UMBRAGROUP), widths 38.7fr 35.8fr 41fr; role lines
+     get a min-height so the coloured bars align.
+   - Proportions tuned for US Letter (the original is taller than Letter): hero 76 -> 63em, logo 30.2 -> 25em,
+     facts 15.6 -> 14.6em, speakers and bottom rows height by content, register box 60.7 -> 54em (QR 36 -> 30em),
+     sponsors 26 -> 17.5em. Total 203.9em = 999 px at the 768 px printable width (limit 1008 px).
+   - Links: Register box -> register/ (id="register-area"), map -> Google Maps, footer -> issnaf.org.
+   - Print: per-letter colours for "ODDITY" (Chrome's PDF draws a hairline box around gradient-clipped text;
+     seen in the first PDF and fixed). Screen and pictures keep the smooth gradient.
+2. tools/render.mjs:
+   - PDF: prints flyer.html on US Letter, 0.25in margins; if the flyer is taller than 1008 px it is drawn
+     narrower so the PDF stays one page.
+   - 960: drawn from flyer.html at 960 px; the register box sits in the right column, so its row is cut into
+     middle.jpg (623 px) and register.jpg (337 px); top.jpg and bottom.jpg full width.
+   - Guard: the build stops if the 960 cut no longer matches the widths in embed/960.html.
+3. embed/960.html: text line; top; nested fixed-layout table with middle (64.896%) and register (35.104%)
+   side by side; bottom. Register picture -> register/; others -> event page.
+4. Landing page, README, CONTRIBUTING: two source pages (index.html -> event page, 600, 400;
+   flyer.html -> 960, PDF); "change the content in both".
+
+CHECKS
+- Local: flyer at 768 px = 999 px tall; PDF 1 page, 612 x 792 pt; links in PDF: register/, Google Maps,
+  issnaf.org; no "De Giuli" in the PDF text.
+- Local: embed/960.html assembled at 1000, 720 and 420 px window widths: the four pictures join with no
+  visible seam (visual check).
+- Live: 9 pages/files 200 (/, flyer.html, embed.html, embed/960|600|400.html, register/, event.ics, PDF);
+  42 unique URLs and pictures checked, 0 failures.
+- Live 960 pictures: top 1920x1422, middle 1246x660, register 674x660, bottom 1920x416 (2x of 960 / 623+337).
+- Live PDF (built by GitHub): 1 page, Letter, designer layout with three speakers (visual check).
+- Weight per 960 send: about 500 KB.
+
+NOT TESTED
+- Real inboxes for any size; a paper print of the PDF.
+
+OPEN POINT
+- The flyer keeps the designer's register text ("REGISTER NOW", "QR CODE COMING SOON"); the event page
+  (index.html) says "SAVE THE DATE". Align them when registration details are known.
