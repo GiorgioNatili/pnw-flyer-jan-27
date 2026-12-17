@@ -1,0 +1,57 @@
+LIVE-PICTURE NEWSLETTER: RESULTS LOG
+Date: 17 December 2026 (Seattle)
+Commits: bf209d6 (page), c55a525 (pictures + embed), dc3628d (instructions), then this log.
+Workflow run 50114830378 on dc3628d: build success (render step included), deploy success.
+
+=====================================================================
+DECISIONS (Giorgio, 17 Dec)
+=====================================================================
+- Source page: the current web page, 600 px.
+- Two click areas: Register, and the live event page.
+- One line of real text above the pictures: yes.
+- Generator moved to its own branch: yes.
+- Sizes: Claude's call, two (600 standard, 400 stacked phone layout). A third (e.g. 700)
+  would be the 600 picture shown larger; adding one is a one-line change in tools/render.mjs.
+- Full instructions for a collaborator who edits with their own tools and may change the flow.
+
+=====================================================================
+WHAT CHANGED
+=====================================================================
+1. Generator archived: branch generator-archive = old main (a3076c2). Removed from main:
+   event.json, build.py, tools/make_icons.py, and the email-*.html outputs.
+2. index.html is now the hand-edited source: the generated page, indented and commented by section.
+   Check: original vs indented rendered in headless Chrome at 700 and 400 px: pixel-IDENTICAL.
+   Built one last time with: no ?v= codes, no "line-up as of" note, id="register-area" on the
+   register block, button "Add to Google Calendar" -> register/.
+3. register/index.html: one link (id="target") = where Register goes. Today: Google Calendar entry.
+4. tools/render.mjs (Playwright): draws the page at 600 (700 px window, above the 620 px phone
+   breakpoint) and 400, cuts at #register-area into top/register/bottom (+ full), JPEG q85 at 2x.
+   Requests to the site's address are served from the repo, so new images render before publishing.
+5. embed/600.html, embed/400.html: paste-once code. One line of text + three linked pictures.
+   embed.html: previews + Copy HTML.
+6. Workflow: npm install, playwright install chromium, npm run render, rsync to _site, publish.
+7. README.md (editing, sending, registration, limits, troubleshooting) and
+   CONTRIBUTING.md (adding a collaborator, setup, pipeline, rules for sent newsletters, changing the flow).
+
+=====================================================================
+CHECKS
+=====================================================================
+Local render (CHROME_PATH=/usr/bin/google-chrome):
+  600: top 600x1496, register 600x292, bottom 600x251 (CSS px; files at 2x)
+  400: top 400x2714, register 400x314, bottom 400x411
+  Cut lines: just above and just below the blue register box, both sizes (visual check).
+  Embed code with local pictures: three pictures join with no gap (visual check at 640 and 400 px).
+  Weight per send: about 500 KB for the three 600 pictures.
+Live (after deploy):
+  6 pages 200 (/, embed.html, embed/600.html, embed/400.html, register/, event.ics).
+  30 unique URLs found in them, plus the 8 pictures: 30/30 returned 200.
+  Live pictures: 600 top 1200x2992, register 1200x584, bottom 1200x502;
+                 400 top 800x5428, register 800x628, bottom 800x822 -> match the local render.
+  Pictures served with cache-control max-age=600 (Gmail refresh window about 10 minutes).
+  Embed page in the built-in browser: all six pictures load; links: top -> /, register -> /register/,
+  bottom -> /.
+
+NOT TESTED (Giorgio's checkpoints 2 and 3 in the plan page):
+  - Real inboxes: Gmail, Apple Mail, Outlook for Windows and web.
+  - Reopen after a content change. Expected: Gmail yes after ~10 min; Apple Mail no (keeps the
+    copy from delivery); Outlook to be confirmed.
