@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ISSNAF Pacific Northwest Chapter//Space Oddity//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:space-oddity-20270129T020000Z@issnaf-pnw
+DTSTAMP:20261217T172841Z
+DTSTART:20270129T020000Z
+DTEND:20270129T053000Z
+SUMMARY:Space Oddity: ISSNAF Pacific Northwest Chapter
+LOCATION:Burke Museum of Natural History and Culture\, 4303 Memorial Way NE
+ \, Seattle\, WA 98195
+DESCRIPTION:Exploring Space\, Advancing Science & Shaping Our Future. An ev
+ ening of talks and networking with the ISSNAF Pacific Northwest Chapter.\n
+ \nhttps://giorgionatili.github.io/pnw-flyer-jan-27/
+URL:https://giorgionatili.github.io/pnw-flyer-jan-27/
+END:VEVENT
+END:VCALENDAR
