@@ -3,13 +3,13 @@
 One HTML page drives the whole newsletter. You edit `index.html`, push it, and within about a minute the event page and the newsletter pictures show the new version. People who reopen a newsletter they already received see the new version too, because the newsletter shows *pictures* of the page, and email apps download pictures again when an email is opened.
 
 - **Event page:** https://giorgionatili.github.io/pnw-flyer-jan-27/
-- **Embed page (copy the newsletter code here):** https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html
+- **Landing page with every size (copy the newsletter code here):** https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html
 - **Working with a collaborator, or changing how it all works:** see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## How it works
 
 1. **You edit `index.html`.** Text, links, layout, speakers, sponsors: it is ordinary HTML.
-2. **You push to `main`.** GitHub Actions opens the page in a browser, saves it as pictures in `newsletter/600/` and `newsletter/400/`, and publishes everything to GitHub Pages. It takes about a minute; follow it under the **Actions** tab.
+2. **You push to `main`.** GitHub Actions opens the page in a browser, saves it as pictures in `newsletter/960/`, `newsletter/600/` and `newsletter/400/`, and publishes everything to GitHub Pages. It takes about a minute; follow it under the **Actions** tab.
 3. **The newsletter shows those pictures.** You paste the embed code into a newsletter once. It points at the pictures' fixed addresses, so every open fetches the current ones.
 
 The newsletter has **two click areas**:
@@ -21,8 +21,9 @@ The newsletter has **two click areas**:
 
 ## Sending the newsletter
 
-1. Open the [embed page](https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html).
+1. Open the [landing page](https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html). Click a picture to see that size at full scale.
 2. Choose a size:
+   - **960 px** is the 600 layout drawn 1.6 times larger, for wide templates, web newsletters and large screens. Its pictures weigh about 900 KB, against about 500 KB for the other sizes.
    - **600 px** fits most newsletter templates (Mailchimp, Brevo, Constant Contact, MailerLite).
    - **400 px** uses the stacked phone layout. Choose it for narrow columns, or when most readers open the newsletter on a phone: the text stays readable.
 3. Click **Copy HTML** and paste it into an HTML or code block of your newsletter. Most mailing tools have one. In Mailchimp you can also start the email with *Code your own → Paste in code*.
@@ -67,8 +68,8 @@ Edit `index.html` and push. Each part of the page starts with a comment like `<!
 | `register/index.html` | One link: where the Register area goes | You |
 | `event.ics` | Calendar file (Apple Calendar, Outlook), linked from the page | You, if the date or place changes |
 | `assets/` | Images, icons, the printable flyer | You |
-| `embed/600.html`, `embed/400.html` | The code to paste into newsletters | Nobody, after the first send |
-| `embed.html` | The page with previews and Copy HTML buttons | Rarely |
+| `embed/960.html`, `embed/600.html`, `embed/400.html` | The code to paste into newsletters | Nobody, after the first send |
+| `embed.html` | The landing page: every size, with previews and Copy HTML buttons | Rarely |
 | `tools/render.mjs` | Turns the page into the pictures | See CONTRIBUTING.md |
 | `.github/workflows/pages.yml` | Runs the render and publishes on every push to `main` | See CONTRIBUTING.md |
 | `newsletter/` | The pictures; made by GitHub on every push, not stored in the repository | Nobody |

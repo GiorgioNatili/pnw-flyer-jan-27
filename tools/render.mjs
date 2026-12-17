@@ -24,11 +24,14 @@ const AREA = '#register-area';
 const SCALE = 2;     // pictures are saved at twice the size, so they stay sharp on high-resolution screens
 const QUALITY = 85;  // JPEG quality
 
-// name = folder and the width the newsletter shows; viewport = the browser width used to draw it.
-// 600 is drawn in a 700 px window because the page switches to its stacked phone layout below 620 px.
+// name = folder and the width the newsletter shows; viewport = the browser width used to draw it;
+// zoom = how much larger than the page's own 600 px layout the picture is drawn.
+// 600 and 960 are drawn in a 700 px window because the page switches to its stacked phone layout below 620 px.
+// 960 is the 600 layout drawn 1.6 times larger (600 x 1.6 = 960), saved just as sharp.
 const SIZES = [
-  { name: '600', viewport: 700 },
-  { name: '400', viewport: 400 },
+  { name: '600', viewport: 700, zoom: 1 },
+  { name: '400', viewport: 400, zoom: 1 },
+  { name: '960', viewport: 700, zoom: 1.6 },
 ];
 
 const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf', '.ics': 'text/calendar' };
@@ -36,7 +39,7 @@ const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png',
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 try {
   for (const size of SIZES) {
-    const page = await browser.newPage({ viewport: { width: size.viewport, height: 1000 }, deviceScaleFactor: SCALE });
+    const page = await browser.newPage({ viewport: { width: size.viewport, height: 1000 }, deviceScaleFactor: SCALE * size.zoom });
 
     // Serve the site's own addresses from this folder, so new or changed images show before they are published.
     await page.route(`${SITE}**`, async (route) => {
@@ -70,7 +73,7 @@ try {
     for (const [name, [from, to]] of Object.entries(parts)) {
       if (to - from < 1) throw new Error(`${size.name}/${name}.jpg would be empty: check where id="${AREA.slice(1)}" sits`);
       await page.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: QUALITY, clip: { x, y: from, width, height: to - from } });
-      console.log(`newsletter/${size.name}/${name}.jpg  ${width}x${to - from} px (saved at ${SCALE}x)`);
+      console.log(`newsletter/${size.name}/${name}.jpg  shown at ${Math.round(width * size.zoom)}x${Math.round((to - from) * size.zoom)} px, saved at ${SCALE}x`);
     }
     await page.close();
   }

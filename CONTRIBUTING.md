@@ -28,7 +28,7 @@ npx playwright install chromium  # once; or skip it and set CHROME_PATH to a Chr
 1. Make a branch: `git switch -c text-update`.
 2. Edit `index.html` with any editor or tool you like. The comment at the top lists the four rules that keep sent newsletters working; README.md explains speakers, sponsors and images.
 3. Look at the page: open `index.html` in a browser. Its images load from the live site, so a brand-new image shows only after you publish; the render below shows it right away.
-4. Draw the pictures: `npm run render`. They land in `newsletter/600/` and `newsletter/400/`; open them to check the cut lines (see section 5).
+4. Draw the pictures: `npm run render`. They land in `newsletter/960/`, `newsletter/600/` and `newsletter/400/`; open them to check the cut lines (see section 5).
 5. Commit, push the branch, and open a pull request, or push to `main` if the repository has no review rule. A push to `main` publishes.
 6. Check the run under **Actions**, then the [embed page](https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html).
 
@@ -61,7 +61,7 @@ The settings sit at the top of `tools/render.mjs`:
 
 | Setting | Today | What it controls |
 |---|---|---|
-| `SIZES` | `600` drawn in a 700 px window; `400` drawn in a 400 px window | One folder per entry. The page switches to its phone layout below 620 px, which is why the 600 picture is drawn in a wider window. |
+| `SIZES` | `600` and `960` drawn in a 700 px window; `400` drawn in a 400 px window | One folder per entry. The page switches to its phone layout below 620 px, which is why 600 and 960 are drawn in a wider window. `zoom` draws the layout larger: 960 is the 600 layout at 1.6. |
 | `SCALE` | 2 | Picture resolution. 2 keeps text sharp; a higher number makes heavier emails. |
 | `QUALITY` | 85 | JPEG quality. Today one size weighs about 500 KB for its three newsletter pictures. |
 | `AREA` | `#register-area` | Where the page is cut into the Register area. |
@@ -72,13 +72,13 @@ A sent newsletter keeps its code forever: the picture addresses, the links and t
 
 1. **Never rename, move or delete** `newsletter/<size>/top.jpg`, `register.jpg` or `bottom.jpg`, or `register/index.html`. Sent emails ask for those exact addresses.
 2. **Keep `id="register-area"` on the register block,** and keep that block where you want the cut. If it moves, the cut moves with it; check the three pictures after any layout change.
-3. **Keep the card 600 px wide** (`table.container`, `max-width:600px`). A wider card makes the newsletter pictures wider than the code expects.
+3. **Keep the card 600 px wide** (`table.container`, `max-width:600px`). A wider card makes the newsletter pictures wider than the code expects; for a bigger version, use `zoom` (section 4).
 4. **Use full `https://` addresses** for images and links in `index.html`.
-5. **Do not edit `embed/600.html` or `embed/400.html` after a send.** Changes there reach only newsletters pasted afterwards.
+5. **Do not edit the files in `embed/` after a send.** Changes there reach only newsletters pasted afterwards.
 
 ## 6. Changing the flow safely
 
-**Adding a size.** Add an entry to `SIZES`, for example `{ name: '700', viewport: 760 }`. Then add `embed/700.html` (copy `embed/600.html` and change `600` to `700`) and a section for it in `embed.html`. Existing sizes are untouched.
+**Adding a size.** Add an entry to `SIZES`, for example `{ name: '720', viewport: 700, zoom: 1.2 }` for the 600 layout drawn 1.2 times larger. Then add `embed/720.html` (copy `embed/600.html` and change `600` to `720` in its widths and picture addresses) and copy one `<article>` in `embed.html`. Existing sizes are untouched.
 
 **A third click area, or a different cut.** This changes the structure that sent newsletters depend on, so make it a new version next to the old one:
 

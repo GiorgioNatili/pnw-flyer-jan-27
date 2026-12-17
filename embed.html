@@ -4,34 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Embed Space Oddity in a newsletter</title>
+<title>Space Oddity newsletter: choose a size</title>
+<!--
+  LANDING PAGE FOR THE NEWSLETTER SIZES
+  Each card shows one size. Clicking its picture or "View full size" opens the embed code at its real size;
+  "Copy HTML" copies that code for pasting into a newsletter. The pictures are the live ones, drawn from index.html.
+  To add a size: add it to SIZES in tools/render.mjs, add embed/<size>.html, and copy one <article> below.
+-->
 <style>
-  body { margin: 0; padding: 32px 16px; background: #eef1f8; color: #0b1b4d; font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
-  main { max-width: 1100px; margin: 0 auto; }
-  h1 { font-size: 26px; margin: 0 0 6px; }
-  p { line-height: 1.5; margin: 6px 0; }
-  .sizes { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 20px; }
-  section { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(11,27,77,.08); }
-  h2 { font-size: 18px; margin: 0 0 4px; }
-  button { font: inherit; font-weight: 700; background: #1d5bd8; color: #fff; border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; margin: 8px 0 14px; }
-  .preview { border-top: 1px solid #d5dcec; padding-top: 14px; }
-  a { color: #1d5bd8; font-weight: 700; }
+  body { margin: 0; padding: 32px 16px 48px; background: #eef1f8; color: #0b1b4d; font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.5px; }
+  .lead { font-size: 16px; line-height: 1.5; margin: 0 0 4px; max-width: 760px; }
+  .sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 24px; }
+  article { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(11,27,77,.08); display: flex; flex-direction: column; }
+  article a.thumb { display: block; background: #f6f8fc; border-bottom: 1px solid #d5dcec; }
+  article img { display: block; width: 100%; height: 340px; object-fit: cover; object-position: top; }
+  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  h2 { font-size: 22px; margin: 0; letter-spacing: -0.3px; }
+  h2 span { font-size: 14px; font-weight: 600; color: #1d5bd8; letter-spacing: 1px; text-transform: uppercase; margin-left: 6px; }
+  .body p { margin: 0; font-size: 14px; line-height: 1.45; color: #3d4b7a; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 10px; }
+  .btn { font: inherit; font-size: 14px; font-weight: 700; border-radius: 999px; padding: 9px 16px; cursor: pointer; text-decoration: none; }
+  .primary { background: #1d5bd8; color: #fff; border: 0; }
+  .secondary { background: #fff; color: #1d5bd8; border: 1.5px solid #1d5bd8; }
+  .more { margin-top: 28px; background: #fff; border-radius: 16px; padding: 16px 18px; font-size: 14px; line-height: 1.6; }
+  .more a { color: #1d5bd8; font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Embed Space Oddity in a newsletter</h1>
-  <p>Pick the size that fits your newsletter, click <b>Copy HTML</b>, and paste it into an HTML or code block. Paste it once: the pictures load from the <a href="https://giorgionatili.github.io/pnw-flyer-jan-27/">event page</a> every time the email is opened, so readers see its latest version.</p>
-  <p><b>600 px</b> fits most newsletter templates. <b>400 px</b> uses the stacked phone layout: choose it for narrow columns or newsletters read mostly on phones.</p>
+  <h1>Space Oddity newsletter: choose a size</h1>
+  <p class="lead">Click a picture to see that size at full scale. <b>Copy HTML</b> copies the code to paste once into a newsletter's HTML or code block. The pictures load from the <a href="https://giorgionatili.github.io/pnw-flyer-jan-27/">event page</a> every time the email is opened, so readers see its latest version.</p>
+
   <div class="sizes">
-    <section><h2>600 px</h2><button data-f="embed/600.html">Copy HTML</button><div class="preview" data-f="embed/600.html" style="width:600px;max-width:100%"></div></section>
-    <section><h2>400 px</h2><button data-f="embed/400.html">Copy HTML</button><div class="preview" data-f="embed/400.html" style="width:400px;max-width:100%"></div></section>
+    <article>
+      <a class="thumb" href="embed/960.html" target="_blank"><img src="newsletter/960/full.jpg" alt="Preview of the 960 px newsletter"></a>
+      <div class="body">
+        <h2>960 px <span>Large</span></h2>
+        <p>The 600 layout drawn 1.6 times larger. For wide templates, web newsletters and large screens. About 900 KB of pictures.</p>
+        <div class="actions"><a class="btn secondary" href="embed/960.html" target="_blank">View full size</a><button class="btn primary" data-f="embed/960.html">Copy HTML</button></div>
+      </div>
+    </article>
+    <article>
+      <a class="thumb" href="embed/600.html" target="_blank"><img src="newsletter/600/full.jpg" alt="Preview of the 600 px newsletter"></a>
+      <div class="body">
+        <h2>600 px <span>Standard</span></h2>
+        <p>Fits most newsletter templates (Mailchimp, Brevo, Constant Contact, MailerLite). About 500 KB of pictures.</p>
+        <div class="actions"><a class="btn secondary" href="embed/600.html" target="_blank">View full size</a><button class="btn primary" data-f="embed/600.html">Copy HTML</button></div>
+      </div>
+    </article>
+    <article>
+      <a class="thumb" href="embed/400.html" target="_blank"><img src="newsletter/400/full.jpg" alt="Preview of the 400 px newsletter"></a>
+      <div class="body">
+        <h2>400 px <span>Phone</span></h2>
+        <p>The stacked phone layout. For narrow columns, or newsletters read mostly on phones: the text stays readable. About 500 KB of pictures.</p>
+        <div class="actions"><a class="btn secondary" href="embed/400.html" target="_blank">View full size</a><button class="btn primary" data-f="embed/400.html">Copy HTML</button></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="more">
+    Every size has two click areas: the <b>Register</b> block opens <a href="register/">register/</a>, and the rest opens the event page.
+    Instructions: <a href="https://github.com/GiorgioNatili/pnw-flyer-jan-27/blob/main/README.md">README</a> ·
+    for collaborators: <a href="https://github.com/GiorgioNatili/pnw-flyer-jan-27/blob/main/CONTRIBUTING.md">CONTRIBUTING</a>
   </div>
 </main>
 <script>
-  for (const box of document.querySelectorAll('.preview')) {
-    fetch(box.dataset.f, { cache: 'no-store' }).then(r => r.text()).then(t => { box.innerHTML = t; });
-  }
   for (const b of document.querySelectorAll('button[data-f]')) {
     b.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(await (await fetch(b.dataset.f, { cache: 'no-store' })).text()); b.textContent = 'Copied'; }
