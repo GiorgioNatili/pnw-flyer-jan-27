@@ -1,0 +1,50 @@
+SPEAKER REMOVAL, 960 SIZE + LANDING PAGE, US LETTER PDF: RESULTS LOG
+Date: 17 December 2026 (Seattle)
+Commits: c9d9a22 (speaker), b8b7bb9 (960 + landing page), 69976cc (PDF), then this log.
+Workflow run 50120871930 on 69976cc: build success (render + PDF), deploy success.
+
+=====================================================================
+1. REMOVE THE DE GIULI SPEAKER (c9d9a22)
+=====================================================================
+- index.html: removed the Michele De Giuli card (38 lines: the card and its two Outlook cell comments).
+  UMBRAGROUP now sits alone on the second speakers row (left column).
+- og:image (social preview) pointed at newsletter/600/full.jpg; it was the old flyer image, which shows him.
+- 69976cc also removed assets/Space-Oddity-flyer.pdf and .jpg (old flyer, still showing him; no longer linked).
+  The designer's originals stay in design/ for reference.
+Checks: no "De Giuli" or "Blue Origin" in index.html, README, CONTRIBUTING, embed files, render script;
+  live page: 0 matches; live PDF text: 0 matches; old flyer address now 404.
+  Picture heights: 600 unchanged (UMBRAGROUP row stays); 400 top 2714 -> 2572 px (one stacked card fewer).
+
+=====================================================================
+2. 960 PX SIZE AND LANDING PAGE (b8b7bb9)
+=====================================================================
+- tools/render.mjs: SIZES entries gain "zoom". 960 = the page's 600 layout drawn 1.6x larger,
+  saved at 2x (files 1920 px wide). Same layout, larger and sharp; not a separate wide design.
+- embed/960.html: paste-once code (one text line + top/register/bottom pictures, 960 wide).
+- embed.html is now the landing page: cards for 960 / 600 / 400; click a picture or "View full size"
+  to open that size at full scale; "Copy HTML" per size; link to the PDF.
+- Weight of one send-set: 960 about 900 KB; 600 about 480 KB; 400 about 500 KB.
+Checks: local render of embed/960.html joins seamlessly; live 960 top.jpg 1920x4787; landing page live:
+  three thumbnails load, PDF link present.
+
+=====================================================================
+3. US LETTER PDF (69976cc)
+=====================================================================
+- tools/render.mjs saves newsletter/space-oddity-us-letter.pdf with Chrome's PDF printer:
+  format Letter, margins 0.5 in, scale 1.15, background printed, links kept.
+- index.html @media print: @page Letter, white background, rows never split, new page before Speakers
+  (tr.print-break), border-collapse separate in print (removed a border repeated at the page break),
+  footer download row hidden in print. Printing the page from a browser uses the same rules.
+- Footer link: "Download the printable version (PDF, US Letter)" -> the new PDF.
+Checks: pdfinfo: 3 pages, 612 x 792 pt (Letter). Pages: 1 hero + facts; 2 speakers + agenda + location;
+  3 register block + sponsors + footer (visual check at 50 and 110 dpi). 10 link annotations
+  (register/, Google Calendar, .ics, Google Maps, issnaf.org, umbragroup.com). Size about 430 KB.
+
+=====================================================================
+LIVE CHECK
+=====================================================================
+8 pages/files 200: /, embed.html, embed/960.html, embed/600.html, embed/400.html, register/, event.ics,
+the PDF (application/pdf). 38 real URLs and pictures checked, all 200 (two "failures" in the raw output
+were the checker reading <meta content="..."> values as links).
+
+NOT TESTED: real inboxes for any size (plan page checkpoints 2 and 3); a printed paper copy.
