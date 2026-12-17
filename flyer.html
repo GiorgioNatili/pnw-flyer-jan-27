@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!--
+  SPACE ODDITY · ISSNAF Pacific Northwest Chapter · the FLYER layout
+
+  This page is the designer's flyer, rebuilt as editable HTML. GitHub draws it, on every push to main, into:
+    - newsletter/space-oddity-us-letter.pdf   the printable flyer, one US Letter page
+    - newsletter/960/                         the 960 px newsletter pictures (wide layout)
+  The 600 and 400 px newsletter pictures and the event page come from index.html. When the content changes
+  (speakers, talk titles, registration, sponsors), change it in BOTH files.
+
+  Rules that keep newsletters already sent working:
+  1. Keep id="register-area" on the blue register box, and keep the box where it is (right column of the
+     Agenda / Location / Register row). The 960 newsletter cuts its Register click area around it.
+  2. Use full https:// addresses for images and links.
+  3. Sizes are in "em": 1em is 1/156.8 of the flyer's width, so the flyer scales as one piece.
+     If text grows, the PDF still fits one page (the flyer prints a little narrower).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Oddity – ISSNAF Pacific Northwest Chapter (flyer)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b1b4d;--blue:#1d5bd8;--slate:#3d4b7a;--band:#edf2fd;--line:#d5dcec}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff}
+body{color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+
+/* the flyer scales with its width: 1em = width / 156.8 */
+.stage{container-type:inline-size;max-width:1100px;margin:0 auto}
+.f{font-size:calc(100cqw/156.8);line-height:1.25;background:#fff;overflow:hidden}
+
+/* ===== HERO: logo, title, subtitle, lead; the illustration fills the right half ===== */
+.hero{position:relative;height:63em;padding:3.2em 5.6em 0}
+.hero .art{position:absolute;right:0;top:0;height:100%;width:48.9%;object-fit:cover;object-position:left top}
+.hero>*:not(.art){position:relative}
+.logo{width:25em;display:block;margin-bottom:1.4em}
+h1{margin:0;font-size:10em;color:#0a1745;line-height:.93;font-weight:900;letter-spacing:-.055em;white-space:nowrap}
+h1 b{font-weight:inherit}
+h1 .g{display:inline-block;background:linear-gradient(90deg,#1d4fd8 5%,#6a35d0 60%,#c0267a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .g span{color:transparent} /* on screen the gradient shows through; in print each letter takes its own colour (--c) */
+.sub{font-weight:800;font-size:3.5em;line-height:1.3;text-transform:uppercase;letter-spacing:-.02em;margin:.9em 0 .4em}
+.sub span{display:block}
+.lead{font-size:2.5em;line-height:1.38;color:#2b3350;margin:0;width:29em}
+
+/* ===== FACTS BAND: date, time, place ===== */
+.facts{display:grid;grid-template-columns:43fr 45fr 68.8fr;height:14.6em;background:var(--band);border-top:.3em solid var(--blue);border-bottom:.1em solid var(--line)}
+.fact{display:flex;align-items:center;gap:1.6em;padding:0 2.2em;border-right:.1em solid var(--line)}
+.fact:last-child{border:0;padding-left:3.4em}
+.fact .c{flex:none;width:7em;height:7em;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.fact svg{width:3.4em;height:3.4em;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fact b{display:block;font-size:3em;line-height:1.1;letter-spacing:-.03em}
+.fact i{display:block;font-style:normal;font-weight:700;color:var(--blue);font-size:2.5em;margin-top:.2em}
+.fact p{margin:.3em 0 0;font-size:2.5em;line-height:1.25;color:#2d3556}
+
+/* section label with a rule after it */
+.sec{padding:0 6.8em}
+.lab{display:flex;align-items:center;gap:1.8em;font-weight:800;letter-spacing:.32em;color:var(--blue);font-size:2.6em;text-transform:uppercase;margin:0}
+.lab::after{content:"";flex:1;height:.1em;background:var(--line)}
+
+/* ===== SPEAKERS: one .sp card per speaker; the grid line below sets the column widths ===== */
+.spk{padding-top:3.2em;padding-bottom:1.8em}
+.cards{display:grid;grid-template-columns:38.7fr 35.8fr 41fr;margin-top:2.6em}
+.sp{padding:0 3.2em;border-left:.1em solid var(--line)}
+.sp:first-child{padding-left:0;border:0}
+.sp:last-child{padding-right:0}
+.sp h3{margin:0 0 .5em;font-size:3.2em;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.sp .r{font-size:2.6em;line-height:1.25;color:var(--slate);min-height:3.75em;margin:0}
+.sp hr{border:0;height:.45em;background:var(--c);margin:.9em 0 1.3em}
+.sp .t{font-style:italic;font-size:2.4em;color:#8791ad;margin:0}
+.sp .d{font-size:2.4em;line-height:1.3;margin:0;color:#1f2748}
+
+/* ===== AGENDA / LOCATION / REGISTER ===== */
+.bot{display:grid;grid-template-columns:45.9fr 42.3fr 48.3fr;gap:3.4em;padding-top:.3em;padding-bottom:2.4em}
+.step{position:relative;padding-left:5.8em;margin-top:3.2em;height:9em}
+.step::before{content:"";position:absolute;left:.3em;top:.5em;width:3.2em;height:3.2em;border-radius:50%;border:.3em solid var(--c);background:var(--c);box-shadow:inset 0 0 0 .45em #fff}
+.step:not(:last-child)::after{content:"";position:absolute;left:1.8em;top:3.7em;height:10em;width:.2em;background:linear-gradient(var(--c),var(--n))}
+.step b{display:block;font-size:3.2em;line-height:1.1;letter-spacing:-.025em}
+.step span{display:block;font-size:2.5em;color:var(--blue);margin-top:.3em;font-weight:500}
+.loc h2.n{font-size:3.4em;line-height:1.2;letter-spacing:-.025em;margin:.9em 0 .4em}
+.loc p{font-size:2.7em;line-height:1.4;margin:0 0 .7em;color:#252d50}
+.park{border-left:.6em solid var(--blue);background:var(--band);padding:.8em 1.2em;font-size:2.6em;line-height:1.3;color:#1f2748}
+.loc img{display:block;width:106%;margin-top:1.2em;border-radius:1.4em}
+.reg{display:block;margin-top:.5em;height:54em;border-radius:3em;background:linear-gradient(170deg,#1f5ae6 0%,#0f3bb5 55%,#0a2a8c 100%);color:#fff;text-align:center;padding:2.4em 3em;box-shadow:0 1.2em 3em rgba(10,40,140,.28)}
+.reg h2{margin:0;font-size:4.5em;font-weight:900;letter-spacing:-.025em}
+.reg .s{font-size:2.4em;letter-spacing:.2em;margin:.2em 0 1em;font-weight:500}
+.qr{background:#fff;border-radius:2.2em;height:30em;padding:2.5em;color:#aeb8e6}
+.qr div{height:100%;border:.2em dashed #aab8ee;border-radius:1.4em;display:grid;place-content:center;gap:.4em}
+.qr b{font-size:7.4em;line-height:1;letter-spacing:-.02em}
+.qr span{font-size:2.5em;line-height:1.4;font-weight:500}
+.reg p{margin:1.4em 0 0;font-size:2.3em;font-weight:700;letter-spacing:-.015em}
+
+/* ===== SPONSORS ===== */
+.spons{display:flex;align-items:center;height:17.5em}
+.spons .lab{font-size:2.6em;flex:none;width:9.7em}
+.spons .lab::after{display:none}
+.spons .v{width:.1em;height:7.2em;background:var(--line);margin-right:10em}
+.cn{display:flex;align-items:center;gap:1.6em;font-weight:700;font-size:2.15em;line-height:1.2;color:#0b1b4d}
+.cn img{height:8.2em}
+.sl{display:flex;align-items:center;flex:1;justify-content:space-between;padding-right:8em}
+.sl img{display:block}
+
+/* ===== FOOTER ===== */
+.foot{height:2.4em;background:#0b2a8f;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 2.52em;font-size:2.7em;line-height:1}
+.foot em{font-style:normal;color:#4fc3ff;font-weight:700}
+.foot b{letter-spacing:-.01em}
+
+/* ===== PRINT: one US Letter page (tools/render.mjs makes the PDF) ===== */
+@page{size:letter;margin:0.25in}
+@media print{
+  .stage{max-width:none}
+  h1 .g{background:none}
+  h1 .g span{color:var(--c)}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body>
+<div class="stage"><div class="f">
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <img class="art" alt="" src="https://giorgionatili.github.io/pnw-flyer-jan-27/assets/hero-art.jpg">
+  <img class="logo" alt="ISSNAF Pacific Northwest Chapter – Italian Scientists &amp; Scholars in North America Foundation" src="https://giorgionatili.github.io/pnw-flyer-jan-27/assets/logo-issnaf-pnw.jpg">
+  <h1><b>SPACE</b> <span class="g"><span style="--c:#224dd8">O</span><span style="--c:#3946d5">D</span><span style="--c:#503ed3">D</span><span style="--c:#6836d0">I</span><span style="--c:#8a2fb0">T</span><span style="--c:#ae298c">Y</span></span></h1>
+  <div class="sub"><span>Exploring Space,</span><span>Advancing Science</span><span>&amp; Shaping Our Future</span></div>
+  <p class="lead">From our planet to the cosmos. A conversation with leaders who explore, build and protect what we share.</p>
+</header>
+
+<!-- ===== FACTS BAND ===== -->
+<div class="facts">
+  <div class="fact"><div class="c"><svg viewBox="0 0 24 24"><rect height="15" rx="2.5" width="17" x="3.5" y="5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></div><div><b>Thursday,<br>January 28, 2027</b></div></div>
+  <div class="fact"><div class="c"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg></div><div><b>6:00 PM – 9:30 PM</b><i>(PST)</i></div></div>
+  <div class="fact"><div class="c"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></div><div><b>Burke Museum</b><p>University of Washington,<br>4303 Memorial Way NE, Seattle</p></div></div>
+</div>
+
+<!-- ===== SPEAKERS: one <div class="sp"> per speaker; --c is the colour of its bar ===== -->
+<section class="sec spk">
+  <h2 class="lab">Speakers</h2>
+  <div class="cards">
+    <div class="sp" style="--c:#1d4fd8"><h3>Alessandro Alcibiade</h3><p class="r">MD, Flight Surgeon, ESA Commander, Italian Navy Medical Corps</p><hr><p class="t">Talk title to be confirmed</p></div>
+    <div class="sp" style="--c:#5a4fd0"><h3>Roberto Carlino</h3><p class="r">Aerospace Engineer, NASA Ames Research Center</p><hr><p class="t">Talk title to be confirmed</p></div>
+    <div class="sp" style="--c:#e0262d"><h3>UMBRAGROUP</h3><p class="r">Speaker to be confirmed</p><hr><p class="d">Italian world leader in aerospace ball screws and actuators, with plants in Italy, Germany and the US.</p></div>
+  </div>
+</section>
+
+<!-- ===== AGENDA / LOCATION / REGISTER ===== -->
+<section class="sec bot">
+  <div>
+    <h2 class="lab">Agenda</h2>
+    <div class="step" style="--c:#1aa84a;--n:#1d5bd8"><b>Welcome &amp; Registration</b><span>6:00 – 6:30 PM</span></div>
+    <div class="step" style="--c:#1d5bd8;--n:#7b2fd0"><b>Presentations</b><span>6:30 – 8:00 PM</span></div>
+    <div class="step" style="--c:#7b2fd0"><b>Networking and Refreshments</b><span>8:00 – 9:30 PM</span></div>
+  </div>
+  <div class="loc">
+    <h2 class="lab">Location</h2>
+    <h2 class="n">Burke Museum of Natural History and Culture</h2>
+    <p>University of Washington<br>4303 Memorial Way NE<br>Seattle, WA 98195</p>
+    <div class="park"><b>Parking:</b> <span>the closest available are the N5 lot and Central Garage.</span></div>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=Burke+Museum+of+Natural+History+and+Culture%2C+4303+Memorial+Way+NE%2C+Seattle%2C+WA+98195"><img alt="Map showing the Burke Museum on the UW campus" src="https://giorgionatili.github.io/pnw-flyer-jan-27/assets/map-burke.jpg"></a>
+  </div>
+  <!-- REGISTER AREA: keep id="register-area". In the 960 newsletter this box is its own click area (opens register/). -->
+  <a class="reg" id="register-area" href="https://giorgionatili.github.io/pnw-flyer-jan-27/register/">
+    <h2>REGISTER NOW</h2><div class="s">QR CODE COMING SOON</div>
+    <div class="qr"><div><b>QR</b><span>Registration link<br>to be added</span></div></div>
+    <p>Registration details coming soon.</p>
+  </a>
+</section>
+
+<!-- ===== SPONSORS ===== -->
+<section class="sec spons">
+  <h2 class="lab">Sponsors</h2><div class="v"></div>
+  <div class="sl">
+    <div class="cn"><img alt="" src="https://giorgionatili.github.io/pnw-flyer-jan-27/assets/sponsor-consolato-sf.jpg"><span>Consolato Generale d’Italia<br>San Francisco</span></div>
+    <img alt="UMBRAGROUP" src="https://giorgionatili.github.io/pnw-flyer-jan-27/assets/sponsor-umbragroup.jpg" style="height:7.6em">
+    <img alt="GEMATEG" src="https://giorgionatili.github.io/pnw-flyer-jan-27/assets/sponsor-gemateg.jpg" style="height:7.6em">
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="foot"><div><span>Building connections. Sharing knowledge.</span> <em>Shaping the future.</em></div><a href="https://www.issnaf.org/"><b>www.issnaf.org</b></a></footer>
+
+</div></div>
+</body>
+</html>
