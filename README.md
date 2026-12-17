@@ -1,110 +1,84 @@
 # Space Oddity · ISSNAF Pacific Northwest Chapter · newsletter
 
-This repository turns the *Space Oddity* flyer (Burke Museum, Seattle, Thursday 28 January 2027) into email-safe HTML. You can paste it into Mailchimp or any other mailing tool. GitHub Pages hosts every image and link, and the email points at them with absolute URLs, so the email renders the same wherever it is pasted.
+One HTML page drives the whole newsletter. You edit `index.html`, push it, and within about a minute the event page and the newsletter pictures show the new version. People who reopen a newsletter they already received see the new version too, because the newsletter shows *pictures* of the page, and email apps download pictures again when an email is opened.
 
-**Live site:** https://giorgionatili.github.io/pnw-flyer-jan-27/
+- **Event page:** https://giorgionatili.github.io/pnw-flyer-jan-27/
+- **Embed page (copy the newsletter code here):** https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html
+- **Working with a collaborator, or changing how it all works:** see [CONTRIBUTING.md](CONTRIBUTING.md)
 
-| File on the site | What it is for |
-|---|---|
-| [`index.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/) | The web version. It is the "view in browser" page and the link to share on social media (it has Open Graph tags). |
-| [`email.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email.html) | The full email for any tool. Your tool adds its own unsubscribe footer. |
-| [`email-mailchimp.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email-mailchimp.html) | The same email, with Mailchimp's unsubscribe, preferences and postal-address merge tags already in the footer. |
-| [`email-fragment.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email-fragment.html) | Only the 600 px event block, for an HTML or code block inside a newsletter that already exists. |
-| [`email-update.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email-update.html) | The short **update email** for news (registration open, talk titles confirmed). |
-| [`email-update-mailchimp.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/email-update-mailchimp.html) | The update email with Mailchimp's footer merge tags. |
-| [`event.ics`](https://giorgionatili.github.io/pnw-flyer-jan-27/event.ics) | A calendar file for Apple Calendar and Outlook. |
-| [`register/`](https://giorgionatili.github.io/pnw-flyer-jan-27/register/) · [`calendar/`](https://giorgionatili.github.io/pnw-flyer-jan-27/calendar/) | Fixed addresses that the emails' buttons point to (see "What changes after an email is sent"). |
-| [`embed.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html) | A helper page with a **Copy HTML** button for each version. |
+## How it works
+
+1. **You edit `index.html`.** Text, links, layout, speakers, sponsors: it is ordinary HTML.
+2. **You push to `main`.** GitHub Actions opens the page in a browser, saves it as pictures in `newsletter/600/` and `newsletter/400/`, and publishes everything to GitHub Pages. It takes about a minute; follow it under the **Actions** tab.
+3. **The newsletter shows those pictures.** You paste the embed code into a newsletter once. It points at the pictures' fixed addresses, so every open fetches the current ones.
+
+The newsletter has **two click areas**:
+
+| Click area | What it shows | Where the click goes |
+|---|---|---|
+| Register | The blue block of the page (today: SAVE THE DATE) | `register/`, which forwards to one link you control |
+| Everything else | The rest of the page | The live event page |
+
+## Sending the newsletter
+
+1. Open the [embed page](https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html).
+2. Choose a size:
+   - **600 px** fits most newsletter templates (Mailchimp, Brevo, Constant Contact, MailerLite).
+   - **400 px** uses the stacked phone layout. Choose it for narrow columns, or when most readers open the newsletter on a phone: the text stays readable.
+3. Click **Copy HTML** and paste it into an HTML or code block of your newsletter. Most mailing tools have one. In Mailchimp you can also start the email with *Code your own → Paste in code*.
+4. Send yourself a test, open it, click both areas.
+
+The code also carries one line of plain text above the pictures (event name, date, place). It helps spam filters and screen readers, and it shows even when a reader's email app blocks pictures.
+
+**Do not change the picture addresses in the code.** They are what keeps the content live.
 
 ## Changing the content
 
-All the text lives in **`event.json`**: speakers, talk titles, agenda, venue, parking, registration link, sponsors and footer. To change something, open `event.json` on GitHub, click the pencil, edit, and commit. The workflow in `.github/workflows/pages.yml` runs `build.py` and republishes the site in about a minute. Check its progress under the **Actions** tab.
+Edit `index.html` and push. Each part of the page starts with a comment like `<!-- ===== SPEAKERS ===== -->`, so you can find it quickly.
 
-The fields you are most likely to change:
+- **Text:** change the words between the tags. Keep the tags and their `style` attributes as they are.
+- **A speaker:** in the SPEAKERS section, each speaker is one `<div class="col">` block holding a name, a role, a coloured bar and a talk title. Copy a block to add a speaker, delete one to remove a speaker. The page shows two per row.
+- **A sponsor:** in the SPONSORS section, each sponsor is one `<div class="col">` block with its logo. Put the new logo in `assets/` and point the `<img src="…">` at its full address, for example `https://giorgionatili.github.io/pnw-flyer-jan-27/assets/new-logo.jpg`.
+- **Links on the page:** change any `href`. Links work on the live page; in the newsletter, the only click targets are the two areas above.
+- **Images:** put them in `assets/` and use full `https://` addresses. When you replace an image, keep its pixel size so the layout does not shift.
 
-- **Talk titles.** Put the title in a speaker's `"talk"` field. While it is empty, the email shows *Talk title to be confirmed*.
-- **Registration.** Paste the link into `registration.url`. While it is empty, the blue block reads **SAVE THE DATE**. Once the link is set, emails pasted afterwards read **REGISTER NOW**. In both cases the button goes to the fixed address `/register/` (see below), so emails already sent start working as soon as you add the link. UTM tags from `site.utm` are added to the registration link and to issnaf.org, so traffic from the email shows up in analytics.
-- **Sponsors.** Each sponsor has a `logo`, a size and an optional `url`. A sponsor with a `url` gets a clickable logo.
-- **Subject line and preheader.** Edit `email.subject` and `email.preheader`. The preheader is the grey preview text that follows the subject line in the inbox.
+## When registration opens
 
-Images go in `assets/`. A new logo needs its real pixel size halved in the `width` and `height` fields, because images are kept at 2× for sharp screens.
+1. In `register/index.html`, replace the address in the link with `id="target"` with the registration form's address. That one link decides where the Register area goes, in the newsletter and on the page.
+2. In `index.html`, in the REGISTER AREA section, change the words: for example the heading to REGISTER NOW and the button to "Register now".
+3. Push. Every newsletter already sent now sends readers to the form, and shows the new words wherever the email app downloads the picture again.
 
-**After each change, paste the HTML into your mailing tool again.** Images and links always come live from the site, but the text of a campaign is frozen when you paste it. A campaign that has already been sent does not change.
+## What readers see after you push
 
-## What changes after an email is sent, and what doesn't
+| Email app | Sees your change when they reopen the email? |
+|---|---|
+| Gmail (web and app) | Yes, about 10 minutes after the push (GitHub keeps pictures cached for 10 minutes) |
+| Outlook on the web | Usually; it sometimes shows a cached copy |
+| Outlook for Windows | Expected yes; check with a test send, especially if the page grows a lot |
+| Apple Mail with Mail Privacy Protection | No. It downloads the pictures when the email arrives and keeps that copy |
 
-Each recipient's mailbox keeps a copy of the email's HTML, so **the text and layout of a sent email never change**: speakers, talk titles, sponsors, the number of rows. Only what the email *points to* stays current. The email is built around that:
+**Tip for a second send with the same code within a few days:** Apple Mail may show the copy it kept from the first send. Add `?c=` and the send date to the three picture addresses for that campaign, for example `top.jpg?c=2027-01-20`. GitHub ignores the addition, so the pictures stay live; Apple Mail sees a new address and downloads them fresh.
 
-| Fixed address in the email | What it opens today | What it opens later |
+## What is in the repository
+
+| Path | What it is | Edited by |
 |---|---|---|
-| `/register/` (the main button) | A "registration opens soon" page with calendar buttons | Once `registration.url` is set: forwards straight to the sign-up form, with UTM tags |
-| `/calendar/` (Add to calendar: Google) | Google Calendar with the date, time and venue from `event.json` | The same, with any change to the date, time or venue |
-| `/event.ics` (Apple / Outlook) | The calendar file built from `event.json` | The same, always current |
-| `/#speakers` (link under the speakers) | The web version's line-up | The latest line-up |
+| `index.html` | The event page: the single source of the newsletter | You |
+| `register/index.html` | One link: where the Register area goes | You |
+| `event.ics` | Calendar file (Apple Calendar, Outlook), linked from the page | You, if the date or place changes |
+| `assets/` | Images, icons, the printable flyer | You |
+| `embed/600.html`, `embed/400.html` | The code to paste into newsletters | Nobody, after the first send |
+| `embed.html` | The page with previews and Copy HTML buttons | Rarely |
+| `tools/render.mjs` | Turns the page into the pictures | See CONTRIBUTING.md |
+| `.github/workflows/pages.yml` | Runs the render and publishes on every push to `main` | See CONTRIBUTING.md |
+| `newsletter/` | The pictures; made by GitHub on every push, not stored in the repository | Nobody |
+| `design/` | The designer's original flyer (JPG, PDF, HTML), for reference | Nobody |
+| `logs/` | A results log for each working session | Whoever does the work |
 
-Under the speakers, the email says **"Line-up as of [date]"** with a link to the latest line-up. The date is the day of the latest build, or `lineup_note.as_of` if you set one. On the web version the same line reads "Last updated [date]".
+The earlier generator (`event.json` and `build.py`, with its several email versions) is kept on the `generator-archive` branch.
 
-**Images** load from this site each time an email app fetches them, so they can change after sending, within limits. Every image URL ends in `?v=` plus a short code taken from the file's content:
+## If something goes wrong
 
-- **The code changes only when the image changes,** so each new send asks for a new URL. No email app can show it an image cached from an earlier send.
-- **The path never changes, and GitHub Pages ignores the code.** An email already sent keeps asking for the same file. If you replace `assets/sponsor-gemateg.jpg` with a new logo, a reopened email shows it wherever the app downloads images again. Gmail does so after GitHub's 10-minute cache.
-- **Apple Mail is the exception.** With Mail Privacy Protection, it downloads images when the email arrives and keeps that copy. Nothing reaches an email already delivered there.
-- **Replace an image with one of the same pixel size.** Sent emails keep the width and height they were sent with, so a different shape would look stretched.
-
-A random ID added at send time does not force a reload either. It is written into the email once and stays the same on every reopen.
-
-For news that should reach people again, such as registration opening or the final talk titles, send the **update email** (see below) instead of relying on people reopening the first one.
-
-## Sending an update
-
-`email-update.html` is the follow-up email. It contains your headline and intro, the date and venue, **the current line-up**, the register button, the sponsors and the footer. Before each update:
-
-1. In `event.json`, edit `update_email`: the `subject`, the `preheader`, the `headline` (for example "Registration is open" or "Talk titles are in") and a one- or two-sentence `intro`.
-2. Make any other change the news needs, such as `registration.url` or the speakers' `talk` fields, and commit. The update email picks those up automatically.
-3. Wait for the green tick under **Actions**, then copy `email-update.html` (or the Mailchimp version) from the embed page into a new campaign.
-
-## Using it in a mailing tool
-
-- **Mailchimp:** create the campaign, choose *Code your own → Paste in code*, and paste `email-mailchimp.html`. Set the subject line to the one in `event.json`. The template already holds the required `*|UNSUB|*` link, so Mailchimp does not add a second footer.
-- **Brevo, Constant Contact, MailerLite, HubSpot, Outlook and others:** use the tool's *import HTML* or *custom code* option with `email.html`. Most tools add their unsubscribe footer automatically. If yours asks for its unsubscribe tag, put it where the comment near the end of the file says.
-- **Inside another newsletter:** add an HTML or code block and paste `email-fragment.html`.
-
-The easiest way to copy any of these is the **Copy HTML** button on [`embed.html`](https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html).
-
-## How the email is built
-
-- The layout is 600 px of tables with inline styles. Columns use the hybrid "spongy" method: side by side on desktop, stacked on phones (even in apps that ignore media queries), and fixed-width ghost tables for Outlook on Windows.
-- Gmail and Outlook do not show SVG, so the flyer's icons are rendered to PNG by `tools/make_icons.py`.
-- Gradient text is unsafe in Gmail, where it can turn invisible. Each letter of "ODDITY" gets its own colour along the flyer's gradient, which looks the same in every client.
-- The button uses VML so it stays a rounded, clickable button in Outlook.
-- The page includes a hidden preheader, Apple and Gmail auto-link resets, `color-scheme: light` and alt text on every image.
-- The build stops if any `src` or `href` is not an absolute URL, or if a referenced asset is missing. It warns when a file passes Gmail's 102 KB clipping limit (each version is about 30 KB today).
-
-## Previewing on your own computer
-
-```bash
-python3 build.py --local      # writes site/ with file:// links; open site/email.html in a browser
-python3 build.py              # what GitHub Actions runs: GitHub Pages URLs
-```
-
-`build.py` needs nothing but Python 3. `tools/make_icons.py` needs `pip install cairosvg`, and only when an icon colour changes.
-
-## Before each send
-
-1. Send a test to yourself in Gmail (web and phone), Apple Mail and Outlook.
-2. Click every link: Google Maps, calendar, registration, issnaf.org and the flyer PDF.
-3. Turn images off once and check that the alt text still makes sense.
-
-## Folder map
-
-```
-event.json                 all editable content
-build.py                   builds site/ from event.json (standard library only)
-assets/                    images, icons and the printable flyer, served from GitHub Pages
-design/                    the designer's originals (JPG, PDF and the single-file HTML), for reference
-tools/make_icons.py        renders the SVG icons to PNG
-logs/                      verification logs, one per setup or change session
-.github/workflows/pages.yml  build and deploy on every push to main
-```
-
-`assets/Space-Oddity-flyer.pdf` and `.jpg` are snapshots of the designer's flyer. Unlike the email, they do not update from `event.json`, so replace them when the design changes.
+- **The Actions run is red.** Open it under **Actions** and read the failed step. Most often the page lost `id="register-area"` or `class="container"`; the error message names the one that is missing.
+- **The newsletter shows an old picture.** Check that the Actions run finished green, wait 10 minutes for Gmail, and remember Apple Mail keeps its first copy.
+- **A picture is broken on the page.** Its address is not a full `https://` address, or the file is not in `assets/`.
