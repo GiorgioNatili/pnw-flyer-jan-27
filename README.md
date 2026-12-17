@@ -4,12 +4,13 @@ One HTML page drives the whole newsletter. You edit `index.html`, push it, and w
 
 - **Event page:** https://giorgionatili.github.io/pnw-flyer-jan-27/
 - **Landing page with every size (copy the newsletter code here):** https://giorgionatili.github.io/pnw-flyer-jan-27/embed.html
+- **Printable PDF, US Letter:** https://giorgionatili.github.io/pnw-flyer-jan-27/newsletter/space-oddity-us-letter.pdf
 - **Working with a collaborator, or changing how it all works:** see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## How it works
 
 1. **You edit `index.html`.** Text, links, layout, speakers, sponsors: it is ordinary HTML.
-2. **You push to `main`.** GitHub Actions opens the page in a browser, saves it as pictures in `newsletter/960/`, `newsletter/600/` and `newsletter/400/`, and publishes everything to GitHub Pages. It takes about a minute; follow it under the **Actions** tab.
+2. **You push to `main`.** GitHub Actions opens the page in a browser, saves it as pictures in `newsletter/960/`, `newsletter/600/` and `newsletter/400/` plus a US Letter PDF, and publishes everything to GitHub Pages. It takes about a minute; follow it under the **Actions** tab.
 3. **The newsletter shows those pictures.** You paste the embed code into a newsletter once. It points at the pictures' fixed addresses, so every open fetches the current ones.
 
 The newsletter has **two click areas**:
@@ -43,6 +44,10 @@ Edit `index.html` and push. Each part of the page starts with a comment like `<!
 - **Links on the page:** change any `href`. Links work on the live page; in the newsletter, the only click targets are the two areas above.
 - **Images:** put them in `assets/` and use full `https://` addresses. When you replace an image, keep its pixel size so the layout does not shift.
 
+## Printing
+
+`newsletter/space-oddity-us-letter.pdf` is the whole page on US Letter paper: 3 pages (title and key facts; speakers, agenda and location; registration and sponsors), with clickable links. It is rebuilt on every push, so it always matches the page. The page's footer links to it. Printing the event page from a browser gives the same layout.
+
 ## When registration opens
 
 1. In `register/index.html`, replace the address in the link with `id="target"` with the registration form's address. That one link decides where the Register area goes, in the newsletter and on the page.
@@ -67,7 +72,7 @@ Edit `index.html` and push. Each part of the page starts with a comment like `<!
 | `index.html` | The event page: the single source of the newsletter | You |
 | `register/index.html` | One link: where the Register area goes | You |
 | `event.ics` | Calendar file (Apple Calendar, Outlook), linked from the page | You, if the date or place changes |
-| `assets/` | Images, icons, the printable flyer | You |
+| `assets/` | Images and icons | You |
 | `embed/960.html`, `embed/600.html`, `embed/400.html` | The code to paste into newsletters | Nobody, after the first send |
 | `embed.html` | The landing page: every size, with previews and Copy HTML buttons | Rarely |
 | `tools/render.mjs` | Turns the page into the pictures | See CONTRIBUTING.md |

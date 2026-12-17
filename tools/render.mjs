@@ -11,6 +11,7 @@
 //   register.jpg  the register block                        -> click opens register/
 //   bottom.jpg    everything below it (sponsors, footer)    -> click opens the event page
 //   full.jpg      the whole page in one picture (for previews and social posts)
+// It also saves newsletter/space-oddity-us-letter.pdf: the whole page, US Letter, for printing.
 // Newsletters already sent ask for these exact file names, so never rename or remove them.
 
 import { chromium } from 'playwright';
@@ -36,22 +37,27 @@ const SIZES = [
 
 const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf', '.ics': 'text/calendar' };
 
+const PDF_NAME = 'space-oddity-us-letter.pdf';
+const PDF_SCALE = 1.15; // 1.15 fills the Letter width with the 600 px layout (text about 15 px)
+
+// Serve the site's own addresses from this folder, so new or changed images show before they are published.
+async function serveLocal(route) {
+  let rel = decodeURIComponent(new URL(route.request().url()).pathname).replace('/pnw-flyer-jan-27/', '');
+  if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+  try {
+    const body = await readFile(path.join(ROOT, rel));
+    await route.fulfill({ body, contentType: TYPES[path.extname(rel)] || 'application/octet-stream' });
+  } catch {
+    await route.fulfill({ status: 404, body: `not found in the repository: ${rel}` });
+  }
+}
+
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 try {
   for (const size of SIZES) {
     const page = await browser.newPage({ viewport: { width: size.viewport, height: 1000 }, deviceScaleFactor: SCALE * size.zoom });
 
-    // Serve the site's own addresses from this folder, so new or changed images show before they are published.
-    await page.route(`${SITE}**`, async (route) => {
-      let rel = decodeURIComponent(new URL(route.request().url()).pathname).replace('/pnw-flyer-jan-27/', '');
-      if (rel === '' || rel.endsWith('/')) rel += 'index.html';
-      try {
-        const body = await readFile(path.join(ROOT, rel));
-        await route.fulfill({ body, contentType: TYPES[path.extname(rel)] || 'application/octet-stream' });
-      } catch {
-        await route.fulfill({ status: 404, body: `not found in the repository: ${rel}` });
-      }
-    });
+    await page.route(`${SITE}**`, (route) => serveLocal(route));
 
     await page.goto(SITE, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
@@ -77,6 +83,20 @@ try {
     }
     await page.close();
   }
+
+  // The printable version: the whole page as a US Letter PDF, links kept. Print rules live in index.html (@media print).
+  const pdf = await browser.newPage();
+  await pdf.route(`${SITE}**`, (route) => serveLocal(route));
+  await pdf.goto(SITE, { waitUntil: 'networkidle' });
+  await pdf.evaluate(() => document.fonts.ready);
+  await pdf.pdf({
+    path: path.join(ROOT, 'newsletter', PDF_NAME),
+    format: 'Letter',
+    printBackground: true,
+    scale: PDF_SCALE,
+    margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' },
+  });
+  console.log(`newsletter/${PDF_NAME}  US Letter, scale ${PDF_SCALE}`);
 } finally {
   await browser.close();
 }

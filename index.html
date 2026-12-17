@@ -39,6 +39,17 @@ table,td{mso-table-lspace:0pt;mso-table-rspace:0pt;border-collapse:collapse}
 img{-ms-interpolation-mode:bicubic;border:0;outline:none;text-decoration:none}
 a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font-size:inherit!important;font-family:inherit!important;font-weight:inherit!important;line-height:inherit!important}
 #MessageViewBody a{color:inherit;text-decoration:none;font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit}
+/* PRINT: US Letter, used for the PDF (tools/render.mjs) and when someone prints the page from a browser */
+@media print{
+  @page{size:letter;margin:0.5in}
+  html,body,body>table{background:#ffffff!important}
+  body>table>tbody>tr>td{padding-top:0!important}
+  table.container>tbody>tr{break-inside:avoid;page-break-inside:avoid}
+  tr.print-break{break-before:page;page-break-before:always}
+  table.container{border-collapse:separate!important}
+  .no-print{display:none!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
 @media only screen and (max-width:620px){
   .col{max-width:100%!important}
   .fluid{max-width:100%!important;width:100%!important;height:auto!important}
@@ -167,7 +178,7 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
               </td>
             </tr>
             <!-- ======================= SPEAKERS: two cards per row; copy a card's <div class=col> block to add a speaker ======================= -->
-            <tr>
+            <tr class="print-break">
               <td id="speakers" class="px" style="padding:34px 28px 0;">
                 <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
                   <tr>
@@ -581,8 +592,8 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
               </td>
             </tr>
             <tr>
-              <td bgcolor="#f6f8fc" style="background:#f6f8fc;padding:14px 28px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6b7390;text-align:center;">
-                <a href="https://giorgionatili.github.io/pnw-flyer-jan-27/assets/Space-Oddity-flyer.pdf" target="_blank" style="color:#3d4b7a;text-decoration:underline;">Download the printable flyer (PDF)</a>
+              <td class="no-print" bgcolor="#f6f8fc" style="background:#f6f8fc;padding:14px 28px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6b7390;text-align:center;">
+                <a href="https://giorgionatili.github.io/pnw-flyer-jan-27/newsletter/space-oddity-us-letter.pdf" target="_blank" style="color:#3d4b7a;text-decoration:underline;">Download the printable version (PDF, US Letter)</a>
               </td>
             </tr>
           </table>

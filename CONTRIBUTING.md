@@ -57,6 +57,8 @@ index.html ──► tools/render.mjs ──► newsletter/600/*.jpg, newsletter
    - `bottom.jpg`: from the bottom of the register block to the bottom of the card.
    - `full.jpg`: the whole card.
 
+Last, it saves `newsletter/space-oddity-us-letter.pdf`: the page printed on US Letter, links kept. The print layout comes from the `@media print` rules in `index.html`'s `<style>`: page size and margins, no grey background, no row split across pages, and a new page before the rows marked `class="print-break"` (today: Speakers).
+
 The settings sit at the top of `tools/render.mjs`:
 
 | Setting | Today | What it controls |
@@ -65,6 +67,8 @@ The settings sit at the top of `tools/render.mjs`:
 | `SCALE` | 2 | Picture resolution. 2 keeps text sharp; a higher number makes heavier emails. |
 | `QUALITY` | 85 | JPEG quality. Today one size weighs about 500 KB for its three newsletter pictures. |
 | `AREA` | `#register-area` | Where the page is cut into the Register area. |
+| `PDF_SCALE` | 1.15 | How large the page prints on Letter paper; 1.15 fills the width. A larger page may need another `print-break`. |
+| `PDF_NAME` | `space-oddity-us-letter.pdf` | The PDF's file name. The page's footer links to it, so rename both together. |
 
 ## 5. Rules that protect newsletters already sent
 
@@ -104,4 +108,5 @@ Each working session adds a short results log to `logs/` (for example `2026-12-1
 | `… would be empty: check where id="register-area" sits` | The register block moved to the very top or bottom of the card | Move it back between other sections |
 | An image is missing in the pictures | The image is not in `assets/`, or its address is not the site's full address | Check the path and the spelling |
 | Fonts look different locally | Google Fonts is blocked on your network | Harmless locally; GitHub's build has the fonts |
+| The PDF splits a section awkwardly or leaves a heading alone at a page bottom | The content grew | Add `class="print-break"` to the `<tr>` that should start a new page, or lower `PDF_SCALE` |
 | `browserType.launch: Executable doesn't exist` | Chromium is not installed | `npx playwright install chromium`, or set `CHROME_PATH` |
