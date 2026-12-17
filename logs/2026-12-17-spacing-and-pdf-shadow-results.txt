@@ -1,0 +1,35 @@
+2026-12-17  Spacing overlaps (960 flyer, landing page) and the PDF register-box "misalignment"
+
+WHAT WAS WRONG
+1. PDF: a pale lavender box sat behind the blue register box, offset and larger, covering part of the
+   parking note and the map. It was the register box's drop shadow (box-shadow 0 1.2em 3em). Chrome
+   writes a blurred shadow into the PDF as a masked image (2 SMask objects). Poppler blurs it correctly,
+   but some viewers (macOS Preview) draw it as a hard translucent rectangle, so the QR box looked misaligned.
+2. 960 flyer: "SPACE ODDITY" touched "CHAPTER" (logo margin 1.4em); the register box nearly touched the
+   UMBRAGROUP description (speakers padding-bottom 1.8em); the map was 106% of its column.
+3. Landing page (embed.html): thumbnails cut at 340 px in the middle of a line of text, which read as overlap.
+
+CHANGES
+flyer.html
+  .logo margin-bottom      1.4em -> 2.6em
+  .hero height             63em  -> 64em
+  .facts height            14.6em -> 14em
+  .spk padding-bottom      1.8em -> 3.6em
+  .bot padding-bottom      2.4em -> 1.4em
+  .loc img width           106%  -> 100%
+  .spons height            17.5em -> 16em
+  @media print: .reg{box-shadow:none}
+embed.html
+  .thumb::after: 72 px white fade at the bottom of each preview
+
+CHECKS (local build)
+  flyer height at 768 px: 993 px (limit 1008) -> PDF stays one Letter page            PASS
+  PDF pages: 1; SMask objects: 0 (was 2)                                                PASS
+  PDF rendered with poppler at 110 dpi: no box behind REGISTER NOW; QR panel centred
+    in the blue box (centres within 1 px)                                               PASS
+  960 column cut: middle 623 / register 337 unchanged, checkColumnCut passed            PASS
+  Gaps at 960 (in em): speaker text -> next row 3.6, speaker cards -> register box 4.4,
+    map -> register box 3.4, location -> sponsors 1.4                                   PASS
+  Landing page at 1230 px: title clear of "CHAPTER", register box clear of the
+    UMBRAGROUP text, thumbnails fade out instead of cutting text                        PASS
+NOT DONE: opening the PDF in macOS Preview itself (not available here).
