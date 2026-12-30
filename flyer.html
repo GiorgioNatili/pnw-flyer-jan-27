@@ -93,10 +93,9 @@ h1 .g span{color:transparent} /* on screen the gradient shows through; in print 
 .reg{display:block;margin-top:.5em;height:54em;border-radius:3em;background:linear-gradient(170deg,#1f5ae6 0%,#0f3bb5 55%,#0a2a8c 100%);color:#fff;text-align:center;padding:2.4em 3em;box-shadow:0 1.2em 3em rgba(10,40,140,.28)}
 .reg h2{margin:0;font-size:4.5em;font-weight:900;letter-spacing:-.025em}
 .reg .s{font-size:2.4em;letter-spacing:.2em;margin:.2em 0 1em;font-weight:500}
-.qr{background:#fff;border-radius:2.2em;height:30em;padding:2.5em;color:#5f6db6}
-.qr div{height:100%;border:.2em dashed #aab8ee;border-radius:1.4em;display:grid;place-content:center;gap:.4em}
-.qr b{font-size:7.4em;line-height:1;letter-spacing:-.02em}
-.qr span{font-size:2.5em;line-height:1.4;font-weight:500}
+/* the code needs its white margin (4 squares, 2.3em here) to scan: keep the padding */
+.qr{background:#fff;border-radius:2.2em;height:30em;padding:2.4em}
+.qr img{display:block;width:25.2em;height:25.2em;margin:0 auto;image-rendering:pixelated}
 .reg p{margin:1.4em 0 0;font-size:2.3em;font-weight:700;letter-spacing:-.015em}
 
 /* ===== SPONSORS: every logo has the same height (7em) and sits on one centre line.
@@ -174,9 +173,9 @@ h1 .g span{color:transparent} /* on screen the gradient shows through; in print 
   </div>
   <!-- REGISTER AREA: keep id="register-area". In the 960 newsletter this box is its own click area (opens register/). -->
   <a class="reg" id="register-area" href="https://giorgionatili.github.io/pnw-flyer-jan-27/register/">
-    <h2>REGISTER NOW</h2><div class="s">QR CODE COMING SOON</div>
-    <div class="qr"><div><b>QR</b><span>Registration link<br>to be added</span></div></div>
-    <p>Registration details coming soon.</p>
+    <h2>REGISTER NOW</h2><div class="s">SCAN THE QR CODE</div>
+    <div class="qr"><img alt="QR code that opens the registration form" src="https://giorgionatili.github.io/pnw-flyer-jan-27/assets/qr-register.png"></div>
+    <p>Or click here to register.</p>
   </a>
 </section>
 

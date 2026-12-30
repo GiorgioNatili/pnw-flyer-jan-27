@@ -1,0 +1,17 @@
+REGISTRATION QR CODE AND LINK: RESULTS LOG
+Date: 29 December 2026 (Seattle)
+
+CHANGED
+- assets/qr-register.png: new. The chapter's registration QR code, redrawn sharp, square for square.
+- flyer.html: the "QR code coming soon" placeholder is now the code, "SCAN THE QR CODE", "Or click here to register."
+- index.html: SAVE THE DATE block is now REGISTER NOW, with the code and a "Register now" button. The calendar links stay.
+- register/index.html: now forwards to the registration form (it was a Google Calendar entry).
+
+CHECKED
+- The code reads back as the registration form's address, from the PNG, and from the flyer at 72, 100, 150 and 200 dpi.
+- The form opens without a sign-in and shows this event's title, date and place. Nothing was submitted.
+- No "coming soon", "opening soon" or "save the date" left on either page.
+
+NOT TESTED BEFORE PUSHING
+- npm run render and npm run qa (no Chromium here): check the Actions run, then the 960, 600 and 400 pictures and the PDF.
+- Scanning with a phone camera; real inboxes.
