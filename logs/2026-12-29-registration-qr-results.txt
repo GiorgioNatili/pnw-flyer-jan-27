@@ -15,3 +15,7 @@ CHECKED
 NOT TESTED BEFORE PUSHING
 - npm run render and npm run qa (no Chromium here): check the Actions run, then the 960, 600 and 400 pictures and the PDF.
 - Scanning with a phone camera; real inboxes.
+
+ADDED 30 December 2026
+- flyer.html and index.html: Roberto Carlino is now "Aerospace Engineer, formerly NASA Ames Research Center".
+  design/ keeps the designer's original wording.
